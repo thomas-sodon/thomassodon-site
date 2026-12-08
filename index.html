@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Toes In The Sand builds autonomous AI agents that think, decide, and act. AI PR review setup, Claude agent consults, and open-source agent tools.">
+    <link rel="canonical" href="https://www.toesinthesand.xyz/">
+    <!-- Open Graph -->
+    <meta property="og:title" content="Toes In The Sand — Autonomous AI Agents">
+    <meta property="og:description" content="We build autonomous AI agents that think, decide, and act — so you can focus on what matters.">
+    <meta property="og:url" content="https://www.toesinthesand.xyz/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Toes In The Sand">
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Toes In The Sand — Autonomous AI Agents">
+    <meta name="twitter:description" content="We build autonomous AI agents that think, decide, and act — so you can focus on what matters.">
+    <title>Toes In The Sand — Autonomous AI Agents</title>
+    <style>
+        :root {
+            --sand: #f5e6d3;
+            --sand-dark: #d4b896;
+            --ocean: #1a3a4a;
+            --ocean-light: #2d6a7a;
+            --foam: #e8f4f8;
+            --accent: #3a9fbf;
+            --text: #1a2a2a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            color: var(--text);
+            background: var(--ocean);
+            overflow-x: hidden;
+        }
+
+        /* Hero */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(
+                180deg,
+                #0d1f2d 0%,
+                #1a3a4a 30%,
+                #2d6a7a 60%,
+                #7ec8d8 80%,
+                var(--sand) 95%,
+                var(--sand-dark) 100%
+            );
+            position: relative;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 120px;
+            background: linear-gradient(transparent, var(--sand-dark));
+        }
+
+        .logo-text {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 20px rgba(0,0,0,0.3);
+        }
+
+        .tagline {
+            font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+            color: var(--foam);
+            font-weight: 300;
+            max-width: 600px;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        /* Main content */
+        .content {
+            background: var(--sand-dark);
+        }
+
+        .section {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 5rem 2rem;
+        }
+
+        .section h2 {
+            font-size: clamp(1.8rem, 3vw, 2.4rem);
+            color: var(--ocean);
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+        }
+
+        .section p {
+            font-size: 1.15rem;
+            line-height: 1.8;
+            color: #3a3028;
+            max-width: 680px;
+        }
+
+        /* Feature cards */
+        .features {
+            background: var(--sand);
+        }
+
+        .features .section {
+            padding-bottom: 4rem;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2.5rem;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 2px 12px rgba(26, 58, 74, 0.08);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(26, 58, 74, 0.12);
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .card h3 {
+            font-size: 1.2rem;
+            color: var(--ocean);
+            margin-bottom: 0.75rem;
+        }
+
+        .card p {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #5a5048;
+        }
+
+        /* Services */
+        .services {
+            background: var(--foam);
+        }
+
+        .services .card {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .price {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--ocean);
+            margin: 0.25rem 0 1rem;
+        }
+
+        .price small {
+            font-size: 0.95rem;
+            font-weight: 400;
+            color: #5a5048;
+        }
+
+        .card p a {
+            color: var(--ocean-light);
+            font-weight: 600;
+        }
+
+        .hero-cta {
+            margin-top: 2rem;
+            position: relative;
+            z-index: 1;
+            background: #fff;
+            color: var(--ocean);
+        }
+
+        .hero-cta:hover,
+        .hero-cta:focus-visible {
+            background: var(--foam);
+            color: var(--ocean);
+        }
+
+        .services .card p {
+            flex: 1;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn {
+            display: inline-block;
+            text-align: center;
+            background: var(--ocean);
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.85rem 1.5rem;
+            border-radius: 8px;
+            transition: background 0.2s ease;
+        }
+
+        .btn:hover,
+        .btn:focus-visible {
+            background: var(--accent);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--ocean);
+            border: 2px solid var(--ocean);
+        }
+
+        .btn-outline:hover,
+        .btn-outline:focus-visible {
+            background: var(--ocean);
+            color: #fff;
+        }
+
+        .fine-print {
+            margin-top: 2rem;
+            font-size: 0.95rem !important;
+        }
+
+        .fine-print a {
+            color: var(--ocean-light);
+            font-weight: 600;
+            color: #5a5048 !important;
+        }
+
+        /* Open source */
+        .oss-list {
+            list-style: none;
+            margin-top: 2rem;
+            display: grid;
+            gap: 1rem;
+            max-width: 680px;
+        }
+
+        .oss-list li {
+            font-size: 1.05rem;
+            line-height: 1.6;
+            color: #3a3028;
+        }
+
+        .oss-list a {
+            color: var(--ocean);
+            font-weight: 600;
+        }
+
+        /* Contact */
+        .contact {
+            background: var(--sand-dark);
+        }
+
+        .contact .section {
+            text-align: center;
+        }
+
+        .contact p {
+            margin: 0 auto;
+        }
+
+        .contact a {
+            color: var(--ocean-light);
+            text-decoration: none;
+            font-weight: 600;
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 2px;
+            transition: color 0.2s ease;
+        }
+
+        .contact a:hover {
+            color: var(--accent);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--ocean);
+            color: var(--foam);
+            text-align: center;
+            padding: 3rem 2rem;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <section class="hero">
+        <h1 class="logo-text">Toes In The Sand</h1>
+        <p class="tagline">We build autonomous AI agents that think, decide, and act — so you can focus on what matters.</p>
+        <a class="btn hero-cta" href="#services">See services and pricing</a>
+    </section>
+
+    <div class="content">
+        <section class="section">
+            <h2>Agents that work for you</h2>
+            <p>
+                Toes In The Sand designs and deploys autonomous AI agents that operate independently
+                in complex environments. Our agents observe, reason, and take action with minimal
+                human oversight — handling the work so you don't have to.
+            </p>
+        </section>
+    </div>
+
+    <div class="features">
+        <section class="section">
+            <h2>What we do</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-icon">&#x1F9E0;</div>
+                    <h3>Autonomous Reasoning</h3>
+                    <p>Our agents perceive their environment, form plans, and execute multi-step tasks without hand-holding.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">&#x1F916;</div>
+                    <h3>Agent Orchestration</h3>
+                    <p>We coordinate fleets of specialized agents that collaborate to solve problems larger than any single agent could.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">&#x1F512;</div>
+                    <h3>Safety First</h3>
+                    <p>Every agent runs under strict safety governors with audit trails, rate limits, and human-in-the-loop controls.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="services" id="services">
+        <section class="section">
+            <h2>Work with us</h2>
+            <p>Fixed-price help putting AI agents to work on your own code. Pay securely with Stripe, and we'll email you within one business day to schedule.</p>
+            <div class="card-grid">
+                <div class="card">
+                    <h3>AI PR review setup</h3>
+                    <div class="price">$99</div>
+                    <p>We install and tune <a href="https://github.com/thomas-sodon/answerable-ai-review">answerable-ai-review</a> on your GitHub repository: an AI reviewer that runs in CI, where a second, independent model tries to disprove every finding before it's posted.</p>
+                    <a class="btn" href="https://buy.stripe.com/14AfZabnWgcQg6KfvHebu01">Get set up</a>
+                </div>
+                <div class="card">
+                    <h3>Claude agent consult</h3>
+                    <div class="price">$49 <small>/ 30 min</small></div>
+                    <p>A focused video call on the Claude Agent SDK, Claude Code workflows, or the design of your agent: tools, guardrails, evaluation and human checkpoints.</p>
+                    <a class="btn" href="https://buy.stripe.com/4gM3coajS1hW2fU3MZebu02">Book a consult</a>
+                </div>
+                <div class="card">
+                    <h3>Support our open source</h3>
+                    <div class="price">From $1</div>
+                    <p>If our open-source AI tools save you time, chip in whatever you like to support their maintenance.</p>
+                    <a class="btn btn-outline" href="https://buy.stripe.com/6oUaEQ2Rq0dScUyerDebu00">Pay what you want</a>
+                </div>
+            </div>
+            <p class="fine-print">Need something bigger, like a custom agent or automation? <a href="mailto:thomas@toesinthesand.xyz">Email us</a> and we'll scope it together.</p>
+        </section>
+    </div>
+
+    <div class="content">
+        <section class="section">
+            <h2>Open source</h2>
+            <p>Our agent work is public, so you can see how we build before you hire us.</p>
+            <ul class="oss-list">
+                <li><a href="https://github.com/thomas-sodon/answerable-ai-review">answerable-ai-review</a>: AI pull request review in CI, with every finding cross-checked by an independent verifier.</li>
+                <li><a href="https://github.com/thomas-sodon/claude-code-pipeline">claude-code-pipeline</a>: Claude Code workflows that take a one-line change to a review-clean, CI-green pull request, with a human steering each stage.</li>
+                <li><a href="https://github.com/thomas-sodon/maestro-agent">maestro-agent</a>: an autonomous agent experiment where every self-change requires human approval.</li>
+            </ul>
+        </section>
+    </div>
+
+    <div class="contact">
+        <section class="section">
+            <h2>Get in touch</h2>
+            <p>Interested in what autonomous agents can do for you? Reach out at <a href="mailto:thomas@toesinthesand.xyz">thomas@toesinthesand.xyz</a>.</p>
+        </section>
+    </div>
+
+    <footer>
+        &copy; 2026 Toes In The Sand
+    </footer>
+</body>
+</html>
