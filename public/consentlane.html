@@ -104,7 +104,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
 <header class="band" style="padding-bottom:0">
   <div class="wrap">
     <div class="top"><a href="/">Thomas Sodon</a><span>Free tool, runs in your browser. Nothing you type leaves this page.</span></div>
-    <h1>ConsentLane: get your AI feature through App Review</h1>
+    <h1>ConsentLane: prepare your AI feature for App Review</h1>
     <p class="lede">Rejected under guideline 5.1.2(i) for sending user data to a third-party AI without permission? Describe your app below and copy a consent screen (SwiftUI or React Native), a privacy policy paragraph and App Review notes that show the reviewer exactly where consent happens.</p>
     <p class="warn"><b>These are drafts.</b> Review and edit everything before you ship it. This isn't legal advice, and no tool can promise App Review approval. Read Apple's own wording in <a href="https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage">guideline 5.1.2</a>.</p>
   </div>
@@ -202,17 +202,18 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
 </section>
 
 <footer class="band" style="padding-block:20px 28px">
-  <div class="wrap"><span>ConsentLane by <a href="/">Thomas Sodon</a></span><span>Not affiliated with Apple. App Store is a trademark of Apple Inc.</span></div>
+  <div class="wrap"><span>ConsentLane by <a href="/">Thomas Sodon</a></span><span>Not affiliated with Apple, OpenAI, Anthropic, Google or Mistral. App Store is a trademark of Apple Inc.</span></div>
 </footer>
 
 <script>
 {
 const $ = (id) => document.getElementById(id);
-const PRIV = {"OpenAI":"https://openai.com/policies/privacy-policy/","Anthropic":"https://www.anthropic.com/legal/privacy","Google (Gemini)":"https://ai.google.dev/gemini-api/terms","Mistral AI":"https://mistral.ai/terms"};
+const PRIV = {"OpenAI":["privacy policy","https://openai.com/policies/privacy-policy/"],"Anthropic":["privacy policy","https://www.anthropic.com/legal/privacy"],"Google (Gemini)":["privacy policy","https://policies.google.com/privacy"],"Mistral AI":["privacy policy","https://legal.mistral.ai/terms/privacy-policy"]};
+const PRESET_DATA = new Set([...document.querySelectorAll('#data input')].map((i) => i.value));
 const checked = (id) => [...document.querySelectorAll('#' + id + ' input:checked')].map((i) => i.value);
 const extra = (id) => $(id).value.split(',').map((s) => s.trim()).filter(Boolean);
 const list = (a) => a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
-const lc = (s) => s ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+const lc = (s) => PRESET_DATA.has(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s;
 const v = (id, fb) => $(id).value.trim() || fb;
 
 function model() {
@@ -278,16 +279,18 @@ ${m.data.map((d) => '        "' + sw(d) + '"').join(',\n')}
                 Image(systemName: "checkmark.shield.fill")
                     .font(.system(size: 44))
                     .foregroundStyle(.green)
-                Text("${sw(t.title)}")
+                Text(verbatim: "${sw(t.title)}")
                     .font(.title2.bold())
-                Text("${sw(t.body)}")
+                Text(verbatim: "${sw(t.body)}")
                 ForEach(items, id: \\.self) { item in
-                    Label(item, systemImage: "circle.fill")
+                    Label { Text(verbatim: item) } icon: { Image(systemName: "circle.fill") }
                         .labelStyle(BulletLabelStyle())
                 }
-                Text("${sw(t.decline)}")
+                Text(verbatim: "${sw(t.decline)}")
                     .foregroundStyle(.secondary)
-                Link("Read our privacy policy", destination: URL(string: "${sw(m.policy)}")!)
+                if let policyURL = URL(string: "${sw(m.policy)}") {
+                    Link("Read our privacy policy", destination: policyURL)
+                }
                 Button {
                     AIConsent.grant()
                     onDecision(true)
@@ -346,15 +349,15 @@ export async function hasAIConsent(): Promise<boolean> {
 }
 
 export async function grantAIConsent(): Promise<void> {
-  await AsyncStorage.multiSet([
-    [VERSION_KEY, String(AI_CONSENT_VERSION)],
-    [DATE_KEY, new Date().toISOString()],
+  await Promise.all([
+    AsyncStorage.setItem(VERSION_KEY, String(AI_CONSENT_VERSION)),
+    AsyncStorage.setItem(DATE_KEY, new Date().toISOString()),
   ]);
 }
 
 // Call this from ${js(m.settings)} to let people withdraw consent.
 export async function revokeAIConsent(): Promise<void> {
-  await AsyncStorage.multiRemove([VERSION_KEY, DATE_KEY]);
+  await Promise.all([AsyncStorage.removeItem(VERSION_KEY), AsyncStorage.removeItem(DATE_KEY)]);
 }
 
 const ITEMS = [
@@ -422,7 +425,7 @@ const styles = StyleSheet.create({
 }
 
 function policy(m) {
-  const links = m.providers.filter((p) => PRIV[p]).map((p) => '- ' + p + ': ' + PRIV[p]);
+  const links = m.providers.filter((p) => PRIV[p]).map((p) => '- ' + p + ' ' + PRIV[p][0] + ': ' + PRIV[p][1]);
   return `AI features and third-party AI providers
 
 ${m.app} offers ${m.feature}, which uses AI services from ${list(m.providers)}. When you use ${m.feature}, we send the following to ${m.providers.length > 1 ? 'these providers' : m.providers[0]} so it can ${m.purpose}:
@@ -441,7 +444,7 @@ function notes(m) {
 ${m.app} sends ${list(m.data.map(lc))} to ${list(m.providers)} only after the user gives explicit permission on an in-app consent screen.
 
 To see the consent screen:
-1. Delete and reinstall the app (or reset it in ${m.settings}).${m.login ? '\n2. Sign in with the demo account: ' + m.login + '.' : ''}
+1. Delete and reinstall the app. [Optional, only if your app has it: or reset AI permission in ${m.settings}.]${m.login ? '\n2. Sign in with the demo account: ' + m.login + '.' : ''}
 ${m.login ? '3' : '2'}. ${m.trigger}.
 ${m.login ? '4' : '3'}. The consent screen appears before any data is sent. It names ${list(m.providers)}, lists the data that is shared and why, and links to our privacy policy.
 
@@ -449,7 +452,7 @@ If the user taps Don't Allow, nothing is sent. ${m.decline}
 Users can withdraw consent at any time in ${m.settings}.
 
 Privacy policy, section "AI features and third-party AI providers": ${m.policy}
-Our App Privacy details in App Store Connect list the data shared for this feature.`;
+[Confirm before sending: our App Privacy details in App Store Connect list the data shared for this feature.]`;
 }
 
 const CHECK = [
