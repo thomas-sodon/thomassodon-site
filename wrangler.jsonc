@@ -1,0 +1,10 @@
+{
+  "name": "thomassodon",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": false }],
+  "routes": [
+    { "pattern": "thomassodon.com", "custom_domain": true },
+    { "pattern": "www.thomassodon.com", "custom_domain": true }
+  ]
+}

@@ -3,19 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Toes In The Sand builds autonomous AI agents that think, decide, and act. AI PR review setup, Claude agent consults, and open-source agent tools.">
-    <link rel="canonical" href="https://www.toesinthesand.xyz/">
+    <meta name="description" content="Thomas Sodon, senior software engineer. AI agents, AI code review in CI, and backend/AWS work. Fixed-price PR review setup and Claude agent consults.">
+    <link rel="canonical" href="https://thomassodon.com/">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a3a4a'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='28' font-weight='700' fill='%23fff' text-anchor='middle'%3ETS%3C/text%3E%3C/svg%3E">
     <!-- Open Graph -->
-    <meta property="og:title" content="Toes In The Sand — Autonomous AI Agents">
-    <meta property="og:description" content="We build autonomous AI agents that think, decide, and act — so you can focus on what matters.">
-    <meta property="og:url" content="https://www.toesinthesand.xyz/">
+    <meta property="og:title" content="Thomas Sodon: AI agents and developer tooling">
+    <meta property="og:description" content="Senior software engineer building AI agents, and AI code review for CI that checks its own findings.">
+    <meta property="og:url" content="https://thomassodon.com/">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="Toes In The Sand">
+    <meta property="og:site_name" content="Thomas Sodon">
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Toes In The Sand — Autonomous AI Agents">
-    <meta name="twitter:description" content="We build autonomous AI agents that think, decide, and act — so you can focus on what matters.">
-    <title>Toes In The Sand — Autonomous AI Agents</title>
+    <meta name="twitter:title" content="Thomas Sodon: AI agents and developer tooling">
+    <meta name="twitter:description" content="Senior software engineer building AI agents, and AI code review for CI that checks its own findings.">
+    <title>Thomas Sodon: AI agents and developer tooling</title>
     <style>
         :root {
             --sand: #f5e6d3;
@@ -188,7 +189,7 @@
             font-weight: 600;
         }
 
-        .hero-cta {
+        .btn.hero-cta {
             margin-top: 2rem;
             position: relative;
             z-index: 1;
@@ -196,8 +197,8 @@
             color: var(--ocean);
         }
 
-        .hero-cta:hover,
-        .hero-cta:focus-visible {
+        .btn.hero-cta:hover,
+        .btn.hero-cta:focus-visible {
             background: var(--foam);
             color: var(--ocean);
         }
@@ -293,6 +294,14 @@
             color: var(--accent);
         }
 
+        .links {
+            margin-top: 1.5rem !important;
+        }
+
+        .links a {
+            margin: 0 0.5rem;
+        }
+
         /* Footer */
         footer {
             background: var(--ocean);
@@ -306,40 +315,47 @@
 </head>
 <body>
     <section class="hero">
-        <h1 class="logo-text">Toes In The Sand</h1>
-        <p class="tagline">We build autonomous AI agents that think, decide, and act — so you can focus on what matters.</p>
+        <h1 class="logo-text">Thomas Sodon</h1>
+        <p class="tagline">Senior software engineer. I build AI agents, and AI code review for CI that checks its own findings.</p>
         <a class="btn hero-cta" href="#services">See services and pricing</a>
     </section>
 
     <div class="content">
         <section class="section">
-            <h2>Agents that work for you</h2>
+            <h2>About me</h2>
             <p>
-                Toes In The Sand designs and deploys autonomous AI agents that operate independently
-                in complex environments. Our agents observe, reason, and take action with minimal
-                human oversight — handling the work so you don't have to.
+                I've spent 20+ years building and testing software where failure is expensive:
+                12 years on test systems for regulated gaming at Gaming Laboratories International,
+                test automation at iCIMS, and enterprise payments at Northwestern Mutual, where I led
+                engineering for a transaction-history system and architected its retry framework.
+            </p>
+            <p style="margin-top: 1rem;">
+                Today I build AI developer tooling at Northwestern Mutual, including GitHub Copilot CLI and
+                SDK tooling and a merge-request review agent that posts its findings inline. On my own time
+                I build the same kind of tooling on the Claude Agent SDK and Claude Code. I'm based in
+                New Jersey, on US Eastern time.
             </p>
         </section>
     </div>
 
     <div class="features">
         <section class="section">
-            <h2>What we do</h2>
+            <h2>What I do</h2>
             <div class="card-grid">
                 <div class="card">
-                    <div class="card-icon">&#x1F9E0;</div>
-                    <h3>Autonomous Reasoning</h3>
-                    <p>Our agents perceive their environment, form plans, and execute multi-step tasks without hand-holding.</p>
-                </div>
-                <div class="card">
                     <div class="card-icon">&#x1F916;</div>
-                    <h3>Agent Orchestration</h3>
-                    <p>We coordinate fleets of specialized agents that collaborate to solve problems larger than any single agent could.</p>
+                    <h3>AI agents</h3>
+                    <p>Custom agents on the Claude Agent SDK or the GitHub Copilot SDK, with clear tools, guardrails and human checkpoints.</p>
                 </div>
                 <div class="card">
-                    <div class="card-icon">&#x1F512;</div>
-                    <h3>Safety First</h3>
-                    <p>Every agent runs under strict safety governors with audit trails, rate limits, and human-in-the-loop controls.</p>
+                    <div class="card-icon">&#x1F50D;</div>
+                    <h3>AI code review in CI</h3>
+                    <p>Review automation that runs on every pull request, checks its own findings before posting them, and keeps reviewers in charge.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">&#x2601;&#xFE0F;</div>
+                    <h3>Backend and AWS</h3>
+                    <p>Java/Spring Boot, Python and TypeScript services; Kafka, Kubernetes, PostgreSQL, DynamoDB; Lambda, API Gateway, SAM, Glue, Athena and Terraform.</p>
                 </div>
             </div>
         </section>
@@ -347,13 +363,13 @@
 
     <div class="services" id="services">
         <section class="section">
-            <h2>Work with us</h2>
-            <p>Fixed-price help putting AI agents to work on your own code. Pay securely with Stripe, and we'll email you within one business day to schedule.</p>
+            <h2>Work with me</h2>
+            <p>Fixed-price help putting AI agents to work on your own code. Pay securely with Stripe, and I'll email you within one business day to schedule.</p>
             <div class="card-grid">
                 <div class="card">
                     <h3>AI PR review setup</h3>
                     <div class="price">$99</div>
-                    <p>We install and tune <a href="https://github.com/thomas-sodon/answerable-ai-review">answerable-ai-review</a> on your GitHub repository: an AI reviewer that runs in CI, where a second, independent model tries to disprove every finding before it's posted.</p>
+                    <p>I install and configure <a href="https://github.com/thomas-sodon/answerable-ai-review">answerable-ai-review</a> on your GitHub repository: an AI reviewer that runs in CI, where a second, independent Claude session tries to disprove every finding before it's posted.</p>
                     <a class="btn" href="https://buy.stripe.com/14AfZabnWgcQg6KfvHebu01">Get set up</a>
                 </div>
                 <div class="card">
@@ -363,24 +379,25 @@
                     <a class="btn" href="https://buy.stripe.com/4gM3coajS1hW2fU3MZebu02">Book a consult</a>
                 </div>
                 <div class="card">
-                    <h3>Support our open source</h3>
+                    <h3>Support my open source</h3>
                     <div class="price">From $1</div>
-                    <p>If our open-source AI tools save you time, chip in whatever you like to support their maintenance.</p>
+                    <p>If my open-source AI tools save you time, chip in whatever you like to support their maintenance.</p>
                     <a class="btn btn-outline" href="https://buy.stripe.com/6oUaEQ2Rq0dScUyerDebu00">Pay what you want</a>
                 </div>
             </div>
-            <p class="fine-print">Need something bigger, like a custom agent or automation? <a href="mailto:thomas@toesinthesand.xyz">Email us</a> and we'll scope it together.</p>
+            <p class="fine-print">Need something bigger, like a custom agent or automation? <a href="mailto:contact@thomassodon.com">Email me</a> and we'll scope it together.</p>
         </section>
     </div>
 
     <div class="content">
         <section class="section">
             <h2>Open source</h2>
-            <p>Our agent work is public, so you can see how we build before you hire us.</p>
+            <p>My personal agent projects are public, so you can see how I build before you hire me.</p>
             <ul class="oss-list">
-                <li><a href="https://github.com/thomas-sodon/answerable-ai-review">answerable-ai-review</a>: AI pull request review in CI, with every finding cross-checked by an independent verifier.</li>
-                <li><a href="https://github.com/thomas-sodon/claude-code-pipeline">claude-code-pipeline</a>: Claude Code workflows that take a one-line change to a review-clean, CI-green pull request, with a human steering each stage.</li>
-                <li><a href="https://github.com/thomas-sodon/maestro-agent">maestro-agent</a>: an autonomous agent experiment where every self-change requires human approval.</li>
+                <li><a href="https://github.com/thomas-sodon/answerable-ai-review">answerable-ai-review</a>: AI pull request review in CI on the Claude Agent SDK. It blocks the merge until every finding is fixed, disputed or tracked. On the GitHub Marketplace.</li>
+                <li><a href="https://github.com/thomas-sodon/claude-code-pipeline">claude-code-pipeline</a>: Claude Code workflows that take a one-sentence change description to a review-clean, CI-green pull request, with a human steering each stage.</li>
+                <li><a href="https://github.com/thomas-sodon/aws-sam-solana-bot">aws-sam-solana-bot</a>: event-driven AWS SAM webhook processing (API Gateway to Lambda to external APIs) with secrets management, OIDC deploys and offline tests.</li>
+                <li><a href="https://github.com/thomas-sodon/maestro-agent">maestro-agent</a>: an archived autonomous agent experiment where every self-change requires human approval.</li>
             </ul>
         </section>
     </div>
@@ -388,12 +405,13 @@
     <div class="contact">
         <section class="section">
             <h2>Get in touch</h2>
-            <p>Interested in what autonomous agents can do for you? Reach out at <a href="mailto:thomas@toesinthesand.xyz">thomas@toesinthesand.xyz</a>.</p>
+            <p>Have a project in mind? Email me at <a href="mailto:contact@thomassodon.com">contact@thomassodon.com</a>.</p>
+            <p class="links"><a href="https://github.com/thomas-sodon">GitHub</a> <a href="https://www.linkedin.com/in/thomas-sodon-02590149">LinkedIn</a></p>
         </section>
     </div>
 
     <footer>
-        &copy; 2026 Toes In The Sand
+        &copy; 2026 Thomas Sodon
     </footer>
 </body>
 </html>
