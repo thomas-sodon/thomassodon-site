@@ -1,6 +1,14 @@
-import html from "../public/index.html";
+import home from "../public/index.html";
+import consentlane from "../public/consentlane.html";
 
 const CANONICAL_HOST = "thomassodon.com";
+
+const PAGES = {
+  "/": home,
+  "/index.html": home,
+  "/consentlane": consentlane,
+  "/consentlane/": consentlane,
+};
 
 export default {
   async fetch(request) {
@@ -11,8 +19,9 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
 
-    if (url.pathname === "/" || url.pathname === "/index.html") {
-      return new Response(html, {
+    const page = PAGES[url.pathname];
+    if (page) {
+      return new Response(page, {
         headers: {
           "content-type": "text/html; charset=utf-8",
           "cache-control": "public, max-age=300",

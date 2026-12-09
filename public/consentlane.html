@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ConsentLane</title>
+<meta name="claude:search" content="A free in-browser generator for iOS developers whose app sends user data to an AI provider. Fill in the app, provider and data, see a live phone preview of the consent screen, and copy SwiftUI or React Native code, a privacy policy paragraph and App Review notes. An App Store review helper and consent screen builder.">
+<meta name="description" content="Free generator for App Review guideline 5.1.2(i): a consent screen (SwiftUI or React Native), privacy policy paragraph and App Review notes for apps that send user data to OpenAI, Anthropic, Gemini or another AI provider. Runs in your browser.">
+<link rel="canonical" href="https://thomassodon.com/consentlane">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2300a86b'/%3E%3Cpath d='M18 33l9 9 19-20' stroke='%23fff' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta property="og:title" content="ConsentLane: AI consent screen and App Review notes generator">
+<meta property="og:description" content="Rejected under 5.1.2(i) for sending data to a third-party AI? Generate the consent screen, privacy policy paragraph and review notes. Free, runs in your browser.">
+<meta property="og:url" content="https://thomassodon.com/consentlane">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for developers under deadline pressure
+   IDEA the App Review consent screen itself, built live as you type
+   PICTURE a phone showing the exact consent screen, beside the form that drives it
+   COLOUR white ground, black ink, emerald #00a86b for allow and copy, pale pink #ffd6e0 for the warning band
+   TYPE Schibsted Grotesk 800 + Schibsted Grotesk, JetBrains Mono for code
+   LAYOUT laptop: form left, phone right, outputs full width below; phone: title, phone, form, outputs */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0a0a0a,#eef6f1);--soft:light-dark(#4a4a4a,#a9c2b5);--line:light-dark(#d9dcda,#21402f);--panel:light-dark(#f5f7f6,#0a2017);--em:light-dark(#00a86b,#19c785);--em-ink:light-dark(#007a4d,#4fe0a6);--em-bg:light-dark(#e3f6ee,#0b3324);--pink:light-dark(#ffd6e0,#4a1d2a);--on-em:#ffffff}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 20px;font-size:15px}
+.top a{text-decoration:none;font-weight:700}
+.top a:hover{text-decoration:underline}
+h1{font-size:clamp(36px,5vw,52px);font-weight:800;line-height:1.05;letter-spacing:-.02em;margin-top:22px}
+.lede{font-size:clamp(17px,1.8vw,20px);max-width:62ch;margin-top:12px}
+.warn{margin-top:18px;background:var(--pink);border-radius:10px;padding:12px 16px;font-size:15px;max-width:80ch}
+.tool{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px 48px;margin-top:32px;align-items:start}
+form{display:grid;gap:18px}
+fieldset{border:0;display:grid;gap:8px}
+legend,label.l{font-weight:700;font-size:15px;margin-bottom:6px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+input[type=text],input[type=url],textarea{width:100%;font:16px/1.4 inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px}
+textarea{resize:vertical;min-height:64px}
+input:focus,textarea:focus{outline:2px solid var(--em);outline-offset:1px;border-color:var(--em)}
+.hint{font-size:13px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px;border:1.5px solid var(--line);border-radius:999px;cursor:pointer;font-size:15px;user-select:none}
+.chips input{accent-color:var(--em);width:18px;height:18px}
+.chips label:has(input:checked){border-color:var(--em);background:var(--em-bg)}
+.chips input:focus-visible{outline:2px solid var(--em)}
+.stage{position:sticky;top:16px;display:grid;justify-items:center;gap:12px}
+.phone{width:min(340px,100%);aspect-ratio:9/18.5;border-radius:46px;background:#0a0a0a;padding:12px;box-shadow:0 0 0 2px #2a2a2a inset}
+.screen{height:100%;border-radius:36px;background:#fff;color:#111;overflow:hidden;display:flex;flex-direction:column;font-family:-apple-system,"SF Pro Text",system-ui,sans-serif}
+.status{display:flex;justify-content:space-between;align-items:center;padding:14px 26px 6px;font-size:13px;font-weight:600}
+.island{width:96px;height:26px;border-radius:14px;background:#0a0a0a}
+.sheet{flex:1;overflow:auto;padding:14px 22px 18px;display:flex;flex-direction:column;gap:12px}
+.sheet .ic{align-self:flex-start;flex:none;width:52px;height:52px;border-radius:14px;background:#00a86b;display:grid;place-items:center}
+.sheet h2{font-size:21px;line-height:1.2;font-weight:700;letter-spacing:-.01em}
+.sheet p{font-size:14px;line-height:1.45;color:#333}
+.sheet ul{list-style:none;display:grid;gap:7px;font-size:14px}
+.sheet li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;line-height:1.35}
+.sheet li::before{content:"";width:8px;height:8px;margin:5px 0 0 4px;border-radius:50%;background:#00a86b}
+.sheet .pl{font-size:13px;color:#007aff}
+.sheet .btns{margin-top:auto;display:grid;gap:6px;padding-top:6px}
+.sheet .yes{background:#007aff;color:#fff;border-radius:14px;padding:13px;text-align:center;font-weight:600;font-size:16px}
+.sheet .no{color:#007aff;text-align:center;padding:9px;font-size:16px}
+.stage .hint{text-align:center;max-width:34ch}
+.outs{margin-top:44px}
+h3{font-size:clamp(24px,3vw,32px);font-weight:800;letter-spacing:-.01em;line-height:1.1}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;border-bottom:1.5px solid var(--line)}
+.tabs button{font:600 15px inherit;font-family:inherit;color:var(--soft);background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;min-height:44px;cursor:pointer;margin-bottom:-1.5px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--em)}
+.tabs button:focus-visible{outline:2px solid var(--em)}
+.pane{margin-top:16px}
+.pane .bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-bottom:10px}
+.pane .bar p{font-size:15px;color:var(--soft);max-width:70ch}
+.copy{font:700 15px inherit;font-family:inherit;background:var(--em);color:var(--on-em);border:0;border-radius:8px;padding:0 18px;min-height:44px;cursor:pointer;white-space:nowrap}
+.copy:hover{filter:brightness(.92)}
+.copy:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+pre{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;font:13.5px/1.6 "JetBrains Mono",ui-monospace,Menlo,monospace;white-space:pre}
+pre.prose{white-space:pre-wrap;font:15px/1.6 "Schibsted Grotesk",system-ui,sans-serif}
+.check{list-style:none;display:grid;gap:10px;max-width:80ch}
+.check li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start}
+.check input{width:20px;height:20px;accent-color:var(--em);margin-top:2px}
+.support{background:var(--em);color:var(--on-em);margin-top:56px}
+.support .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px 48px;align-items:center}
+.support h3{color:var(--on-em)}
+.support p{margin-top:8px;max-width:60ch}
+.give{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:10px;background:#0a0a0a;color:#fff;font-weight:800;font-size:17px;text-decoration:none;justify-self:start}
+.give:hover,.give:focus-visible{background:#fff;color:#0a0a0a}
+.faq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-top:20px}
+.faq h4{font-size:17px;margin-bottom:6px}
+.faq p{font-size:15px;color:var(--soft)}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr)}.stage{position:static;order:-1}.faq{grid-template-columns:minmax(0,1fr)}.support .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}.phone{width:min(300px,100%)}pre{font-size:13px;padding:12px}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="top"><a href="/">Thomas Sodon</a><span>Free tool, runs in your browser. Nothing you type leaves this page.</span></div>
+    <h1>ConsentLane: get your AI feature through App Review</h1>
+    <p class="lede">Rejected under guideline 5.1.2(i) for sending user data to a third-party AI without permission? Describe your app below and copy a consent screen (SwiftUI or React Native), a privacy policy paragraph and App Review notes that show the reviewer exactly where consent happens.</p>
+    <p class="warn"><b>These are drafts.</b> Review and edit everything before you ship it. This isn't legal advice, and no tool can promise App Review approval. Read Apple's own wording in <a href="https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage">guideline 5.1.2</a>.</p>
+  </div>
+</header>
+
+<main class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="tool">
+      <form id="f" autocomplete="off">
+        <p class="hint">Filled in with a sample app, MealSnap. Replace it with yours.</p>
+        <div class="row2">
+          <div><label class="l" for="app">App name</label><input type="text" id="app" value="MealSnap"></div>
+          <div><label class="l" for="feature">AI feature name</label><input type="text" id="feature" value="Meal analysis"></div>
+        </div>
+        <fieldset>
+          <legend>AI providers that receive the data</legend>
+          <div class="chips" id="providers">
+            <label><input type="checkbox" value="OpenAI" checked>OpenAI</label>
+            <label><input type="checkbox" value="Anthropic">Anthropic</label>
+            <label><input type="checkbox" value="Google (Gemini)">Google (Gemini)</label>
+            <label><input type="checkbox" value="Mistral AI">Mistral AI</label>
+          </div>
+          <label class="sr" for="otherProv">Other providers</label>
+          <input type="text" id="otherProv" placeholder="Other providers, comma separated">
+          <p class="hint">Count it even if your own server makes the call: the data still reaches the provider.</p>
+        </fieldset>
+        <fieldset>
+          <legend>Data you send</legend>
+          <div class="chips" id="data">
+            <label><input type="checkbox" value="Photos you choose" checked>Photos</label>
+            <label><input type="checkbox" value="Text you type" checked>Text you type</label>
+            <label><input type="checkbox" value="Voice recordings">Voice</label>
+            <label><input type="checkbox" value="Files and documents you choose">Files</label>
+            <label><input type="checkbox" value="Images of your face">Face images</label>
+            <label><input type="checkbox" value="Health or fitness information">Health data</label>
+            <label><input type="checkbox" value="Your chat history in the app">Chat history</label>
+          </div>
+          <label class="sr" for="otherData">Other data</label>
+          <input type="text" id="otherData" placeholder="Other data, comma separated">
+        </fieldset>
+        <div><label class="l" for="purpose">What the AI does with it</label><input type="text" id="purpose" value="estimate the calories and nutrients in your meal"><p class="hint">Finish the sentence "…so it can …".</p></div>
+        <div><label class="l" for="trigger">How the reviewer reaches the feature</label><input type="text" id="trigger" value="Tap the camera button on the Today tab, then take or choose a photo"></div>
+        <div><label class="l" for="decline">What happens if the user taps Don't Allow</label><input type="text" id="decline" value="You can still log meals by hand. Meal analysis stays off until you turn it on."></div>
+        <div class="row2">
+          <div><label class="l" for="settings">Where users can withdraw consent</label><input type="text" id="settings" value="Settings > Privacy > AI features"></div>
+          <div><label class="l" for="policy">Privacy policy URL</label><input type="url" id="policy" value="https://example.com/privacy"></div>
+        </div>
+        <div><label class="l" for="login">Demo account for the reviewer (optional)</label><input type="text" id="login" placeholder="e.g. reviewer@example.com / password, or leave blank if no login"></div>
+      </form>
+
+      <div class="stage" aria-label="Live preview of the consent screen">
+        <div class="phone"><div class="screen">
+          <div class="status"><span>9:41</span><span class="island"></span><span>100%</span></div>
+          <div class="sheet">
+            <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+            <h2 id="pvTitle"></h2>
+            <p id="pvBody"></p>
+            <ul id="pvList"></ul>
+            <p id="pvDecline"></p>
+            <p class="pl" id="pvPolicy"></p>
+            <div class="btns"><div class="yes">Allow</div><div class="no">Don't Allow</div></div>
+          </div>
+        </div></div>
+        <p class="hint">Show this before the first request is sent, on every fresh install.</p>
+      </div>
+    </div>
+
+    <section class="outs" aria-labelledby="outsH">
+      <h3 id="outsH">Copy what you need</h3>
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div class="pane" id="pane" role="tabpanel"></div>
+    </section>
+  </div>
+</main>
+
+<section class="band support">
+  <div class="wrap">
+    <div>
+      <h3>Free to use. Chip in if it got you through.</h3>
+      <p>ConsentLane has no account, no tracking and no paywall. If it saved you a resubmission, a few dollars helps me keep it updated as Apple's rules and AI SDKs change.</p>
+    </div>
+    <a class="give" href="https://donate.stripe.com/28E8wIbnW5yc6wagzLebu03">Pay what you want, from $1</a>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h3>Questions</h3>
+    <div class="faq">
+      <div><h4>What does 5.1.2(i) ask for?</h4><p>In short: tell people clearly where their personal data goes, including to a third-party AI, and get their explicit permission before you send it. Apple's exact wording is in the <a href="https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage">App Review Guidelines</a>.</p></div>
+      <div><h4>Does my data go anywhere?</h4><p>No. Everything is generated by JavaScript in this page. Nothing you type is sent or stored.</p></div>
+      <div><h4>Something wrong or missing?</h4><p>Email <a href="mailto:contact@thomassodon.com">contact@thomassodon.com</a>. If a reviewer told you what they wanted to see, I'd like to hear it so the templates get better.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band" style="padding-block:20px 28px">
+  <div class="wrap"><span>ConsentLane by <a href="/">Thomas Sodon</a></span><span>Not affiliated with Apple. App Store is a trademark of Apple Inc.</span></div>
+</footer>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const PRIV = {"OpenAI":"https://openai.com/policies/privacy-policy/","Anthropic":"https://www.anthropic.com/legal/privacy","Google (Gemini)":"https://ai.google.dev/gemini-api/terms","Mistral AI":"https://mistral.ai/terms"};
+const checked = (id) => [...document.querySelectorAll('#' + id + ' input:checked')].map((i) => i.value);
+const extra = (id) => $(id).value.split(',').map((s) => s.trim()).filter(Boolean);
+const list = (a) => a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const lc = (s) => s ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+const v = (id, fb) => $(id).value.trim() || fb;
+
+function model() {
+  const providers = [...checked('providers'), ...extra('otherProv')];
+  const data = [...checked('data'), ...extra('otherData')];
+  return {
+    app: v('app', 'Your app'), feature: v('feature', 'AI features'),
+    providers: providers.length ? providers : ['your AI provider'],
+    data: data.length ? data : ['the content you submit'],
+    purpose: v('purpose', 'provide this feature'), trigger: v('trigger', 'Open the AI feature'),
+    decline: v('decline', 'The rest of the app works without it.'), settings: v('settings', 'Settings'),
+    policy: v('policy', 'https://example.com/privacy'), login: $('login').value.trim()
+  };
+}
+
+function copyText(m) {
+  return {
+    title: 'Allow ' + m.app + ' to share data with ' + list(m.providers) + '?',
+    body: m.feature + ' uses AI from ' + list(m.providers) + '. When you use it, ' + m.app + ' sends the following to ' + (m.providers.length > 1 ? 'these companies' : m.providers[0]) + ' so it can ' + m.purpose + ':',
+    decline: 'Nothing is sent unless you tap Allow. ' + m.decline + ' You can change this any time in ' + m.settings + '.',
+    policyLine: 'Privacy policy: ' + m.policy
+  };
+}
+
+const sw = (s) => s.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+const js = (s) => s.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+function swift(m, t) {
+  return `import SwiftUI
+
+/// Stores the user's AI consent. Bump \`version\` when the wording changes so users are asked again.
+enum AIConsent {
+    static let version = 1
+    private static let versionKey = "aiConsentVersion"
+    private static let dateKey = "aiConsentDate"
+
+    static var isGranted: Bool {
+        UserDefaults.standard.integer(forKey: versionKey) >= version
+    }
+
+    static func grant() {
+        UserDefaults.standard.set(version, forKey: versionKey)
+        UserDefaults.standard.set(Date(), forKey: dateKey)
+    }
+
+    /// Call this from ${sw(m.settings)} to let people withdraw consent.
+    static func revoke() {
+        UserDefaults.standard.removeObject(forKey: versionKey)
+        UserDefaults.standard.removeObject(forKey: dateKey)
+    }
+}
+
+struct AIConsentView: View {
+    let onDecision: (Bool) -> Void
+
+    private let items: [String] = [
+${m.data.map((d) => '        "' + sw(d) + '"').join(',\n')}
+    ]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Image(systemName: "checkmark.shield.fill")
+                    .font(.system(size: 44))
+                    .foregroundStyle(.green)
+                Text("${sw(t.title)}")
+                    .font(.title2.bold())
+                Text("${sw(t.body)}")
+                ForEach(items, id: \\.self) { item in
+                    Label(item, systemImage: "circle.fill")
+                        .labelStyle(BulletLabelStyle())
+                }
+                Text("${sw(t.decline)}")
+                    .foregroundStyle(.secondary)
+                Link("Read our privacy policy", destination: URL(string: "${sw(m.policy)}")!)
+                Button {
+                    AIConsent.grant()
+                    onDecision(true)
+                } label: {
+                    Text("Allow").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                Button("Don't Allow") { onDecision(false) }
+                    .frame(maxWidth: .infinity)
+            }
+            .padding(24)
+        }
+    }
+}
+
+private struct BulletLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            configuration.icon.font(.system(size: 7)).foregroundStyle(.green)
+            configuration.title
+        }
+    }
+}
+
+// Usage: check consent before the first request to ${sw(list(m.providers))}.
+//
+// @State private var showConsent = false
+//
+// Button("${sw(m.feature)}") {
+//     if AIConsent.isGranted { startAIFeature() } else { showConsent = true }
+// }
+// .sheet(isPresented: $showConsent) {
+//     AIConsentView { allowed in
+//         showConsent = false
+//         if allowed { startAIFeature() }
+//     }
+//     .interactiveDismissDisabled()
+// }
+`;
+}
+
+function rn(m, t) {
+  return `// npm install @react-native-async-storage/async-storage
+import React from 'react';
+import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+// Bump when the wording changes so users are asked again.
+export const AI_CONSENT_VERSION = 1;
+const VERSION_KEY = 'aiConsentVersion';
+const DATE_KEY = 'aiConsentDate';
+
+export async function hasAIConsent(): Promise<boolean> {
+  return Number(await AsyncStorage.getItem(VERSION_KEY)) >= AI_CONSENT_VERSION;
+}
+
+export async function grantAIConsent(): Promise<void> {
+  await AsyncStorage.multiSet([
+    [VERSION_KEY, String(AI_CONSENT_VERSION)],
+    [DATE_KEY, new Date().toISOString()],
+  ]);
+}
+
+// Call this from ${js(m.settings)} to let people withdraw consent.
+export async function revokeAIConsent(): Promise<void> {
+  await AsyncStorage.multiRemove([VERSION_KEY, DATE_KEY]);
+}
+
+const ITEMS = [
+${m.data.map((d) => "  '" + js(d) + "'").join(',\n')}
+];
+
+type Props = { visible: boolean; onDecision: (allowed: boolean) => void };
+
+export function AIConsentModal({ visible, onDecision }: Props) {
+  const allow = async () => {
+    await grantAIConsent();
+    onDecision(true);
+  };
+  return (
+    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet"
+      onRequestClose={() => onDecision(false)}>
+      <ScrollView contentContainerStyle={styles.body}>
+        <Text style={styles.title}>{'${js(t.title)}'}</Text>
+        <Text style={styles.text}>{'${js(t.body)}'}</Text>
+        {ITEMS.map((item) => (
+          <Text key={item} style={styles.item}>{'\\u2022 ' + item}</Text>
+        ))}
+        <Text style={styles.muted}>{'${js(t.decline)}'}</Text>
+        <Text style={styles.link} onPress={() => Linking.openURL('${js(m.policy)}')}>
+          Read our privacy policy
+        </Text>
+        <View style={styles.buttons}>
+          <Pressable style={styles.allow} onPress={allow} accessibilityRole="button">
+            <Text style={styles.allowText}>Allow</Text>
+          </Pressable>
+          <Pressable style={styles.deny} onPress={() => onDecision(false)} accessibilityRole="button">
+            <Text style={styles.denyText}>Don't Allow</Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  body: { padding: 24, gap: 14 },
+  title: { fontSize: 22, fontWeight: '700' },
+  text: { fontSize: 16, lineHeight: 22 },
+  item: { fontSize: 16, lineHeight: 22, paddingLeft: 4 },
+  muted: { fontSize: 15, lineHeight: 21, color: '#555' },
+  link: { fontSize: 15, color: '#007aff' },
+  buttons: { marginTop: 12, gap: 8 },
+  allow: { backgroundColor: '#007aff', borderRadius: 14, padding: 15, alignItems: 'center' },
+  allowText: { color: '#fff', fontSize: 17, fontWeight: '600' },
+  deny: { padding: 12, alignItems: 'center' },
+  denyText: { color: '#007aff', fontSize: 17 },
+});
+
+// Usage: check consent before the first request to ${js(list(m.providers))}.
+//
+// const [askConsent, setAskConsent] = React.useState(false);
+// const onPress = async () => {
+//   if (await hasAIConsent()) startAIFeature(); else setAskConsent(true);
+// };
+// <AIConsentModal visible={askConsent} onDecision={(allowed) => {
+//   setAskConsent(false);
+//   if (allowed) startAIFeature();
+// }} />
+`;
+}
+
+function policy(m) {
+  const links = m.providers.filter((p) => PRIV[p]).map((p) => '- ' + p + ': ' + PRIV[p]);
+  return `AI features and third-party AI providers
+
+${m.app} offers ${m.feature}, which uses AI services from ${list(m.providers)}. When you use ${m.feature}, we send the following to ${m.providers.length > 1 ? 'these providers' : m.providers[0]} so it can ${m.purpose}:
+${m.data.map((d) => '- ' + d).join('\n')}
+
+We ask for your permission in the app before sending anything, and nothing is sent if you decline. ${m.decline} You can withdraw your permission at any time in ${m.settings}; after that, no further data is sent.
+
+${m.providers.length > 1 ? 'These providers process' : m.providers[0] + ' processes'} this data to return the result to you, under ${m.providers.length > 1 ? 'their own terms and privacy policies' : 'its own terms and privacy policy'}${links.length ? ':\n' + links.join('\n') : '.'}
+
+[Edit before publishing: say whether you or the provider keep this data, for how long, and whether it is used to train models, based on your provider agreements. Don't guess.]`;
+}
+
+function notes(m) {
+  return `Guideline 5.1.2(i): third-party AI consent
+
+${m.app} sends ${list(m.data.map(lc))} to ${list(m.providers)} only after the user gives explicit permission on an in-app consent screen.
+
+To see the consent screen:
+1. Delete and reinstall the app (or reset it in ${m.settings}).${m.login ? '\n2. Sign in with the demo account: ' + m.login + '.' : ''}
+${m.login ? '3' : '2'}. ${m.trigger}.
+${m.login ? '4' : '3'}. The consent screen appears before any data is sent. It names ${list(m.providers)}, lists the data that is shared and why, and links to our privacy policy.
+
+If the user taps Don't Allow, nothing is sent. ${m.decline}
+Users can withdraw consent at any time in ${m.settings}.
+
+Privacy policy, section "AI features and third-party AI providers": ${m.policy}
+Our App Privacy details in App Store Connect list the data shared for this feature.`;
+}
+
+const CHECK = [
+  'The consent screen appears before the first request to the AI provider, on every fresh install, and can\'t be skipped by swiping it away.',
+  'It names each AI provider by name, not only "our AI partner".',
+  'It lists the kinds of data you send and what the AI does with them.',
+  'It has a clear Allow and Don\'t Allow, with nothing pre-selected.',
+  'Don\'t Allow really sends nothing, and the rest of the app still works.',
+  'People can withdraw consent later in settings, and you stop sending data when they do.',
+  'If your own server forwards data to the provider, the screen still names the provider.',
+  'Your privacy policy has a section that matches the screen: same providers, same data.',
+  'Your App Privacy details in App Store Connect match what the app actually shares.',
+  'Your review notes tell the reviewer exactly how to reach the screen, with a demo account if a login is needed.',
+  'If you change providers or the data you send, bump the consent version so people are asked again.'
+];
+
+const TABS = [
+  ['swift', 'SwiftUI', 'Drop-in consent sheet with a stored, versioned consent flag. Show it before the first AI request.'],
+  ['rn', 'React Native', 'A modal plus helpers backed by AsyncStorage. Works in Expo too.'],
+  ['policy', 'Privacy policy', 'Add this section to your privacy policy, then fill in the bracketed part yourself.'],
+  ['notes', 'Review notes', 'Paste into App Review Information > Notes in App Store Connect, and reply to the rejection with it too.'],
+  ['check', 'Checklist', 'Go through this before you resubmit.']
+];
+let tab = 'swift';
+
+function renderTabs() {
+  $('tabs').innerHTML = '';
+  for (const [id, name] of TABS) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role', 'tab'); b.id = 'tab-' + id; b.textContent = name;
+    b.setAttribute('aria-selected', String(id === tab));
+    b.addEventListener('click', () => { tab = id; renderTabs(); render(); });
+    $('tabs').appendChild(b);
+  }
+}
+
+function render() {
+  const m = model(), t = copyText(m);
+  $('pvTitle').textContent = t.title;
+  $('pvBody').textContent = t.body;
+  $('pvList').replaceChildren(...m.data.map((d) => { const li = document.createElement('li'); li.textContent = d; return li; }));
+  $('pvDecline').textContent = t.decline;
+  $('pvPolicy').textContent = 'Read our privacy policy';
+
+  const [, , desc] = TABS.find((x) => x[0] === tab);
+  const pane = $('pane'); pane.innerHTML = '';
+  const bar = document.createElement('div'); bar.className = 'bar';
+  const p = document.createElement('p'); p.textContent = desc; bar.appendChild(p);
+  pane.appendChild(bar);
+  if (tab === 'check') {
+    const ul = document.createElement('ul'); ul.className = 'check';
+    CHECK.forEach((c, i) => {
+      const li = document.createElement('li');
+      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'ck' + i;
+      const lb = document.createElement('label'); lb.htmlFor = 'ck' + i; lb.textContent = c;
+      li.append(cb, lb); ul.appendChild(li);
+    });
+    pane.appendChild(ul);
+    return;
+  }
+  const text = tab === 'swift' ? swift(m, t) : tab === 'rn' ? rn(m, t) : tab === 'policy' ? policy(m) : notes(m);
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'copy'; btn.textContent = 'Copy';
+  btn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; }
+    catch (e) { btn.textContent = 'Select and copy'; }
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+  });
+  bar.appendChild(btn);
+  const pre = document.createElement('pre');
+  if (tab === 'policy' || tab === 'notes') pre.className = 'prose';
+  pre.textContent = text;
+  pane.appendChild(pre);
+}
+
+$('f').addEventListener('input', render);
+$('f').addEventListener('submit', (e) => e.preventDefault());
+renderTabs();
+render();
+}
+</script>
+</body>
+</html>
