@@ -6,5 +6,15 @@
   "routes": [
     { "pattern": "thomassodon.com", "custom_domain": true },
     { "pattern": "www.thomassodon.com", "custom_domain": true }
+  ],
+  // Page-load counts and CLI sign-ups. Create the database once with
+  // `npx wrangler@4 d1 create thomassodon-site`, paste its ID below, then apply
+  // schema.sql (see README). Deploys fail until the placeholder is replaced.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "thomassodon-site",
+      "database_id": "REPLACE_WITH_ID_FROM_wrangler_d1_create"
+    }
   ]
 }

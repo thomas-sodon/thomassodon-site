@@ -2,11 +2,13 @@ import home from "../public/index.html";
 import consentlane from "../public/consentlane.html";
 
 const CANONICAL_HOST = "thomassodon.com";
+const ORIGIN = `https://${CANONICAL_HOST}`;
 
 const INDEXNOW_KEY = "319b8cac030b473caf82d57a4f96fabb";
 
 const ROBOTS = `User-agent: *
 Allow: /
+Disallow: /go/
 
 Sitemap: https://thomassodon.com/sitemap.xml
 `;
@@ -14,7 +16,7 @@ Sitemap: https://thomassodon.com/sitemap.xml
 const SITEMAP = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://thomassodon.com/</loc><lastmod>2026-12-09</lastmod></url>
-  <url><loc>https://thomassodon.com/consentlane</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://thomassodon.com/consentlane</loc><lastmod>2026-12-10</lastmod></url>
 </urlset>
 `;
 
@@ -24,20 +26,123 @@ const TEXT_FILES = {
   [`/${INDEXNOW_KEY}.txt`]: [INDEXNOW_KEY, "text/plain; charset=utf-8"],
 };
 
+// Each page is counted under its first path, so "/consentlane/" and
+// "/consentlane" add to the same row.
 const PAGES = {
-  "/": home,
-  "/index.html": home,
-  "/consentlane": consentlane,
-  "/consentlane/": consentlane,
+  "/": [home, "/"],
+  "/index.html": [home, "/"],
+  "/consentlane": [consentlane, "/consentlane"],
+  "/consentlane/": [consentlane, "/consentlane"],
 };
 
+// Preorder buttons link here, so a click is counted before the Stripe checkout.
+const PREORDER_LINKS = {
+  "/go/consentlane-monthly": "https://buy.stripe.com/eVqaEQajSbWA07M97jebu04",
+  "/go/consentlane-once": "https://buy.stripe.com/3cI7sEfEc6Cg5s64R3ebu05",
+};
+
+// "Email me when it ships" forms: the path they post to, the list name stored
+// with each address, and the page to send a browser back to.
+const SIGNUPS = {
+  "/consentlane/signup": { list: "consentlane-cli", page: "/consentlane" },
+};
+
+// Crawlers, link previews, uptime monitors and scripts are not visitors.
+const NOT_A_VISITOR =
+  /bot|crawl|spider|slurp|archiver|preview|facebookexternalhit|embedly|whatsapp|telegram|discord|skype|curl|wget|python|httpclient|okhttp|go-http|java\/|axios|node-fetch|undici|headless|lighthouse|pagespeed|monitor|uptime|pingdom|statuscake/i;
+
+const EMAIL = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/;
+
+function isVisitor(request) {
+  if (request.method !== "GET") return false;
+  const ua = request.headers.get("user-agent") || "";
+  if (!ua || NOT_A_VISITOR.test(ua)) return false;
+  const purpose = `${request.headers.get("sec-purpose") || ""} ${request.headers.get("purpose") || ""}`;
+  return !/prefetch|prerender/i.test(purpose);
+}
+
+// Adds one to today's count for a path. Stores the UTC day, the path and a
+// count, nothing about the visitor.
+async function countView(env, path) {
+  if (!env.DB) return;
+  const day = new Date().toISOString().slice(0, 10);
+  await env.DB.prepare(
+    "INSERT INTO page_views (day, path, views) VALUES (?1, ?2, 1) " +
+      "ON CONFLICT (day, path) DO UPDATE SET views = views + 1",
+  )
+    .bind(day, path)
+    .run();
+}
+
+function count(request, env, ctx, path) {
+  if (!isVisitor(request)) return;
+  ctx.waitUntil(countView(env, path).catch((err) => console.error("count failed", path, err)));
+}
+
+function signupReply(request, page, status) {
+  const wantsJson = (request.headers.get("accept") || "").includes("application/json");
+  if (wantsJson) {
+    const code = status === "ok" ? 200 : status === "invalid" ? 400 : status === "forbidden" ? 403 : 503;
+    return new Response(JSON.stringify({ ok: status === "ok", status }), {
+      status: code,
+      headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+    });
+  }
+  return new Response(null, {
+    status: 303,
+    headers: { location: `${page}?signup=${status}#cli`, "cache-control": "no-store" },
+  });
+}
+
+async function handleSignup(request, env, url, signup) {
+  // Browsers send Origin on a form post; only this site's own pages may post.
+  const origin = request.headers.get("origin");
+  if (origin && origin !== url.origin) return signupReply(request, signup.page, "forbidden");
+  if (Number(request.headers.get("content-length") || 0) > 4096) {
+    return signupReply(request, signup.page, "invalid");
+  }
+
+  let form;
+  try {
+    form = await request.formData();
+  } catch {
+    return signupReply(request, signup.page, "invalid");
+  }
+
+  // A hidden field people never see; anything that fills it in is a bot.
+  // It gets the same answer as a person so it learns nothing.
+  if (String(form.get("website") || "") !== "") return signupReply(request, signup.page, "ok");
+
+  const email = String(form.get("email") || "").trim().toLowerCase();
+  if (email.length > 254 || !EMAIL.test(email)) return signupReply(request, signup.page, "invalid");
+
+  if (!env.DB) return signupReply(request, signup.page, "unavailable");
+  try {
+    await env.DB.prepare(
+      "INSERT OR IGNORE INTO signups (list, email, created_at) VALUES (?1, ?2, ?3)",
+    )
+      .bind(signup.list, email, new Date().toISOString())
+      .run();
+  } catch (err) {
+    console.error("signup failed", signup.list, err);
+    return signupReply(request, signup.page, "unavailable");
+  }
+  return signupReply(request, signup.page, "ok");
+}
+
 export default {
-  async fetch(request) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     if (url.hostname === `www.${CANONICAL_HOST}`) {
       url.hostname = CANONICAL_HOST;
       return Response.redirect(url.toString(), 301);
+    }
+
+    const signup = SIGNUPS[url.pathname];
+    if (signup) {
+      if (request.method !== "POST") return Response.redirect(`${ORIGIN}${signup.page}`, 302);
+      return handleSignup(request, env, url, signup);
     }
 
     const file = TEXT_FILES[url.pathname];
@@ -47,9 +152,19 @@ export default {
       });
     }
 
+    const checkout = PREORDER_LINKS[url.pathname];
+    if (checkout) {
+      count(request, env, ctx, url.pathname);
+      return new Response(null, {
+        status: 302,
+        headers: { location: checkout, "cache-control": "no-store", "x-robots-tag": "noindex" },
+      });
+    }
+
     const page = PAGES[url.pathname];
     if (page) {
-      return new Response(page, {
+      count(request, env, ctx, page[1]);
+      return new Response(page[0], {
         headers: {
           "content-type": "text/html; charset=utf-8",
           "cache-control": "public, max-age=300",
@@ -57,6 +172,6 @@ export default {
       });
     }
 
-    return Response.redirect(`https://${CANONICAL_HOST}/`, 302);
+    return Response.redirect(`${ORIGIN}/`, 302);
   },
 };
