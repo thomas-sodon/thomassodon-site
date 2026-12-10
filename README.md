@@ -20,6 +20,15 @@ npx wrangler@4 deploy
 
 This needs a Cloudflare API token with Workers Scripts edit, Workers Routes edit and DNS edit on the account that owns `thomassodon.com`.
 
+## CI
+
+Pull requests are reviewed by [Answerable](https://github.com/thomas-sodon/answerable-ai-review), pinned to a release commit:
+
+- `.github/workflows/answerable-ai-review.yml` runs the `review` job (Claude reviews the diff and posts findings inline) and then the `replies` job, which fails while any finding is unanswered.
+- `.github/workflows/answerable-ai-review-replies.yml` re-runs the `replies` check when someone replies to a finding, so the gate can turn green without another push.
+
+It needs a `CLAUDE_CODE_OAUTH_TOKEN` repository secret. To make findings block merging, add `review` and `replies` as required status checks on `main`.
+
 ## Contact and payments
 
 - Public contact address: contact@thomassodon.com (Cloudflare Email Routing forwards it to Thomas's inbox).
