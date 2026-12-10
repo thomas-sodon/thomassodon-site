@@ -1,10 +1,16 @@
 # thomassodon.com
 
-Source for [thomassodon.com](https://thomassodon.com/), Thomas Sodon's personal site: a single static page, `public/index.html`, with inline CSS and no build step.
+Source for [thomassodon.com](https://thomassodon.com/), Thomas Sodon's personal site: static pages with inline CSS and no build step.
+
+| Path | File | What it is |
+| --- | --- | --- |
+| `/` | `public/index.html` | Home page |
+| `/answerable` | `public/answerable.html` | Product page for [answerable-ai-review](https://github.com/thomas-sodon/answerable-ai-review) |
+| `/consentlane` | `public/consentlane.html` | ConsentLane, a free App Review consent generator |
 
 ## How it's served
 
-A Cloudflare Worker (`src/worker.js`, config in `wrangler.jsonc`) serves the page on the custom domains `thomassodon.com` and `www.thomassodon.com`. It 301-redirects `www` to the bare domain and sends any other path to the home page. The HTML is bundled into the Worker as a text module, so there is no separate asset upload.
+A Cloudflare Worker (`src/worker.js`, config in `wrangler.jsonc`) serves the page on the custom domains `thomassodon.com` and `www.thomassodon.com`. It 301-redirects `www` to the bare domain, serves the pages above plus `robots.txt` and `sitemap.xml`, and sends any other path to the home page. The HTML is bundled into the Worker as a text module, so there is no separate asset upload.
 
 ## Deploy
 
