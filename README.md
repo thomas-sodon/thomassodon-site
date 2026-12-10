@@ -14,11 +14,15 @@ A Cloudflare Worker (`src/worker.js`, config in `wrangler.jsonc`) serves the pag
 
 ## Deploy
 
+CI deploys it: `.github/workflows/deploy.yml` builds the Worker on every pull request (a dry run, no upload), and on every push to `main` deploys it and then checks that the live pages match the commit byte for byte. Run the workflow by hand from the Actions tab to redeploy `main`.
+
+It needs a `CLOUDFLARE_API_TOKEN` repository secret: a Cloudflare API token with Workers Scripts edit, Workers Routes edit and DNS edit on the account in `wrangler.jsonc`, which owns `thomassodon.com`.
+
+To deploy from your own machine instead:
+
 ```bash
 npx wrangler@4 deploy
 ```
-
-This needs a Cloudflare API token with Workers Scripts edit, Workers Routes edit and DNS edit on the account that owns `thomassodon.com`.
 
 ## CI
 
