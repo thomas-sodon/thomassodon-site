@@ -1,5 +1,6 @@
 import home from "../public/index.html";
 import consentlane from "../public/consentlane.html";
+import answerable from "../public/answerable.html";
 
 const CANONICAL_HOST = "thomassodon.com";
 const ORIGIN = `https://${CANONICAL_HOST}`;
@@ -17,6 +18,7 @@ const SITEMAP = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://thomassodon.com/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://thomassodon.com/consentlane</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://thomassodon.com/answerable</loc><lastmod>2026-12-10</lastmod></url>
 </urlset>
 `;
 
@@ -33,6 +35,8 @@ const PAGES = {
   "/index.html": [home, "/"],
   "/consentlane": [consentlane, "/consentlane"],
   "/consentlane/": [consentlane, "/consentlane"],
+  "/answerable": [answerable, "/answerable"],
+  "/answerable/": [answerable, "/answerable"],
 };
 
 // Preorder buttons link here, so a click is counted before the Stripe checkout.

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Answerable: AI pull request review that blocks the merge until every finding is answered</title>
+<meta name="claude:search" content="Product page for Answerable (answerable-ai-review), a free open-source GitHub Action that reviews pull requests with Claude, has a second session try to disprove each finding, and fails the check until every posted finding is fixed, disputed or tracked. Includes a copyable workflow, how the passes work, the security model and a paid setup option.">
+<meta name="description" content="Answerable is a free, open-source GitHub Action for AI code review with Claude. A second Claude session tries to disprove each finding before it is posted, fixed threads resolve themselves, and the check fails until every finding is fixed, disputed or tracked.">
+<link rel="canonical" href="https://thomassodon.com/answerable">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2300a86b'/%3E%3Cpath d='M17 22h30M17 32h20M17 42h12' stroke='%23fff' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M38 42l4 4 8-9' stroke='%23fff' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta property="og:title" content="Answerable: AI PR review that blocks the merge until every finding is answered">
+<meta property="og:description" content="A free GitHub Action. Claude reviews the diff, a second session tries to disprove each finding, and the check stays red until every finding is fixed, disputed or tracked.">
+<meta property="og:url" content="https://thomassodon.com/answerable">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Thomas Sodon">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Answerable: AI PR review that blocks the merge until every finding is answered">
+<meta name="twitter:description" content="A free GitHub Action. Claude reviews the diff, a second session tries to disprove each finding, and the check stays red until every finding is answered.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Answerable","alternateName":"answerable-ai-review","url":"https://thomassodon.com/answerable","applicationCategory":"DeveloperApplication","operatingSystem":"GitHub Actions, or any system with Python 3.11+","description":"AI code review for GitHub pull requests with Claude. A second session tries to disprove each finding before it is posted, and the check fails until every finding is fixed, disputed or tracked.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","softwareVersion":"0.1.3","codeRepository":"https://github.com/thomas-sodon/answerable-ai-review","author":{"@type":"Person","name":"Thomas Sodon","url":"https://thomassodon.com"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE product page for engineers deciding whether to add a CI check
+   IDEA every finding has to be answered before the merge goes through
+   PICTURE the run as a row of passes, each one able to drop a finding, ending at the merge gate
+   COLOUR white ground, black ink, emerald #00a86b for kept and answered, pale pink #ffd6e0 for dropped and blocked
+   TYPE Schibsted Grotesk 800 + Schibsted Grotesk, JetBrains Mono for code
+   LAYOUT title band, pass strip full width, then setup, answering, security, pricing; phone stacks everything */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0a0a0a,#eef6f1);--soft:light-dark(#4a4a4a,#a9c2b5);--line:light-dark(#e3e3e3,#1d3a2c);--panel:light-dark(#f6f7f6,#0a2017);--em:light-dark(#00a86b,#19c785);--em-ink:light-dark(#007a4d,#4fe0a6);--em-bg:light-dark(#e3f6ee,#0b3324);--pink:light-dark(#ffd6e0,#5a2232);--pink-ink:light-dark(#a3123a,#ffb3c6);--on-em:#ffffff}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit}
+code{font:.9em "JetBrains Mono",ui-monospace,Menlo,monospace}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(36px,5vw,80px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px}
+.mark{display:flex;align-items:center;gap:10px;font-weight:800;text-decoration:none;font-size:18px}
+.mark i{display:grid;place-items:center;width:34px;height:34px;border-radius:7px;background:var(--em);color:var(--on-em);font-style:normal;font-size:15px}
+nav ul{display:flex;flex-wrap:wrap;gap:4px 22px;list-style:none;font-size:15px;font-weight:500}
+nav ul a{text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+nav ul a:hover,nav ul a:focus-visible{border-color:var(--em)}
+.kicker{display:inline-block;font:600 14px "JetBrains Mono",ui-monospace,Menlo,monospace;color:var(--em-ink);background:var(--em-bg);border-radius:999px;padding:3px 12px}
+h1{font-size:clamp(40px,6.4vw,80px);font-weight:800;line-height:1.02;letter-spacing:-.03em;margin-top:18px;max-width:17ch}
+.lede{font-size:clamp(19px,2vw,23px);line-height:1.45;margin-top:20px;max-width:46ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:8px;font-weight:700;font-size:16px;text-decoration:none;background:var(--ink);color:var(--bg);border:2px solid var(--ink);transition:background .15s,color .15s,border-color .15s}
+.btn:hover,.btn:focus-visible{background:var(--em);border-color:var(--em);color:var(--on-em)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover,.btn.ghost:focus-visible{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:22px;font-size:15px;color:var(--soft)}
+.meta b{color:var(--ink);font-weight:700}
+h2{font-size:clamp(32px,4vw,48px);font-weight:800;line-height:1.05;letter-spacing:-.02em;max-width:24ch}
+h3{font-size:20px;line-height:1.3}
+.intro{max-width:64ch;margin-top:14px;color:var(--soft)}
+/* the pass strip */
+.passes{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:36px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.passes li{display:flex;flex-direction:column;gap:8px;padding:20px 18px 22px;border-left:1px solid var(--line);background:var(--bg)}
+.passes li:first-child{border-left:0}
+.passes .n{font:600 13px "JetBrains Mono",ui-monospace,Menlo,monospace;color:var(--soft)}
+.passes h3{font-size:19px}
+.passes p{font-size:15px;color:var(--soft);flex:1}
+.passes .out{align-self:flex-start;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--pink);color:var(--pink-ink)}
+.passes .out.keep{background:var(--em-bg);color:var(--em-ink)}
+.passes li.gate{background:var(--panel)}
+.flag{margin-top:14px;font-size:15px;color:var(--soft);max-width:80ch}
+/* setup */
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:32px 56px;margin-top:36px;align-items:start}
+.steps{list-style:none;counter-reset:s;display:grid;gap:20px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--em);color:var(--on-em);font-weight:800}
+.steps p{color:var(--soft);font-size:16px;margin-top:2px}
+.code{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.code .bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line);font:600 14px "JetBrains Mono",ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.copy{font:700 15px "Schibsted Grotesk",system-ui,sans-serif;background:var(--em);color:var(--on-em);border:0;border-radius:8px;padding:0 16px;min-height:40px;cursor:pointer;white-space:nowrap}
+.copy:hover{filter:brightness(.92)}
+.copy:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+pre{overflow-x:auto;padding:16px;font:13.5px/1.6 "JetBrains Mono",ui-monospace,Menlo,monospace;white-space:pre}
+pre .c{color:var(--soft)}
+.code+.flag{margin-top:12px}
+/* answering */
+.pink{background:var(--pink)}
+.pink .intro{color:inherit}
+.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:36px}
+.way{background:var(--bg);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.way .verb{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.way p{font-size:16px;color:var(--soft)}
+.later{margin-top:24px;font-size:16px;max-width:80ch}
+/* security + cost */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 64px;margin-top:36px}
+.list{display:grid;gap:22px;align-content:start}
+.list div{border-top:2px solid var(--ink);padding-top:12px}
+.list h3{margin-bottom:4px}
+.list p{color:var(--soft);font-size:16px}
+/* pricing */
+.green{background:var(--em);color:var(--on-em)}
+.green .intro{color:var(--on-em)}
+.prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:36px}
+.price{display:flex;flex-direction:column;gap:12px;background:#fff;color:#0a0a0a;border-radius:12px;padding:26px}
+.price h3{font-size:21px;line-height:1.25}
+.amt{font-size:44px;font-weight:800;letter-spacing:-.02em;line-height:1;white-space:nowrap}
+.price p{flex:1;font-size:16px;color:#333}
+.price .btn{background:#0a0a0a;color:#fff;border-color:#0a0a0a}
+.price .btn:hover,.price .btn:focus-visible{background:#007a4d;border-color:#007a4d}
+.price.alt{background:#ffd6e0}
+footer{background:#0a0a0a;color:#9fb2a8;font-size:14px}
+footer.band{padding-block:20px 28px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+footer a{color:#fff}
+@media(max-width:1000px){.passes{grid-template-columns:minmax(0,1fr)}.passes li{border-left:0;border-top:1px solid var(--line)}.passes li:first-child{border-top:0}.passes p{flex:none}}
+@media(max-width:900px){.setup,.two{grid-template-columns:minmax(0,1fr)}.ways,.prices{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){pre{font-size:12.5px;padding:12px}nav ul{gap:4px 16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0">
+  <nav class="wrap" aria-label="Main">
+    <a class="mark" href="/"><i>TS</i>Thomas Sodon</a>
+    <ul>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#setup">Set up</a></li>
+      <li><a href="#security">Security</a></li>
+      <li><a href="https://github.com/thomas-sodon/answerable-ai-review">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <section class="band" style="padding-top:clamp(36px,6vw,88px)">
+    <div class="wrap">
+      <span class="kicker">answerable-ai-review · GitHub Action</span>
+      <h1>AI review that won't let a finding slide</h1>
+      <p class="lede">Answerable reviews each pull request with Claude, has a second Claude session try to disprove every finding before it is posted, and keeps the check red until each one is fixed, disputed or tracked.</p>
+      <div class="cta">
+        <a class="btn" href="#setup">Add it to a repo</a>
+        <a class="btn ghost" href="https://github.com/thomas-sodon/answerable-ai-review">View on GitHub</a>
+      </div>
+      <p class="meta"><span><b>Free</b>, MIT licensed</span><span><b>Your key</b>: an Anthropic API key or a Claude Code OAuth token</span><span><b>Latest</b> v0.1.3</span></p>
+    </div>
+  </section>
+
+  <section class="band" id="how" style="padding-top:0">
+    <div class="wrap">
+      <h2>Five passes on every pull request</h2>
+      <p class="intro">Each pass after the first is a fresh Claude session that shares none of the others' context, so none of them is grading its own work. Every session can only read: <code>Read</code>, <code>Glob</code> and <code>Grep</code> in the checked-out repository, and nothing else.</p>
+      <ol class="passes">
+        <li>
+          <span class="n">01</span>
+          <h3>Review</h3>
+          <p>Reads the diff and the code around it, and returns findings marked <code>bug</code>, <code>suggestion</code> or <code>nit</code>.</p>
+          <span class="out keep">Raises findings</span>
+        </li>
+        <li>
+          <span class="n">02</span>
+          <h3>Verify</h3>
+          <p>Gets each finding as a bare claim and tries to disprove it. A refuted finding is dropped; one with the wrong line or cause is corrected.</p>
+          <span class="out">Drops what's false</span>
+        </li>
+        <li>
+          <span class="n">03</span>
+          <h3>Dedupe</h3>
+          <p>Compares what's left with everything already on the PR, from people, other bots and earlier runs, and drops repeats. A bug on a resolved thread reopens it instead.</p>
+          <span class="out">Drops repeats</span>
+        </li>
+        <li>
+          <span class="n">04</span>
+          <h3>Resolve fixed</h3>
+          <p>Checks the reviewer's open threads against the current code and resolves the ones whose defect is gone, with a reply saying why.</p>
+          <span class="out keep">Closes what's fixed</span>
+        </li>
+        <li class="gate">
+          <span class="n">05</span>
+          <h3>Post and gate</h3>
+          <p>Posts one review with inline comments. The job fails when anything new was posted, and an optional reply check fails while any finding is unanswered.</p>
+          <span class="out">Blocks the merge</span>
+        </li>
+      </ol>
+      <p class="flag">When a pass is unsure or fails, it keeps the finding or leaves the thread open, so a real defect is never hidden. Verification, dedupe and resolving can each be turned off with an action input.</p>
+    </div>
+  </section>
+
+  <section class="band" id="setup" style="padding-top:0">
+    <div class="wrap">
+      <h2>Set it up in two minutes</h2>
+      <div class="setup">
+        <ol class="steps">
+          <li><div><h3>Add a secret</h3><p>Add <code>ANTHROPIC_API_KEY</code> or <code>CLAUDE_CODE_OAUTH_TOKEN</code> as a repository secret.</p></div></li>
+          <li><div><h3>Commit the workflow</h3><p>Save the file on the right as <code>.github/workflows/ai-review.yml</code>. The second step is the reply check; leave it out if you only want the review.</p></div></li>
+          <li><div><h3>Open a pull request</h3><p>Findings appear as inline review comments, and the job fails when something new was posted.</p></div></li>
+          <li><div><h3>Require the check</h3><p>Make the job a required status check in your branch protection, so a red run actually blocks the merge.</p></div></li>
+        </ol>
+        <div>
+          <div class="code">
+            <div class="bar"><span>.github/workflows/ai-review.yml</span><button class="copy" type="button" id="copy">Copy</button></div>
+<pre id="yaml">name: AI review
+on:
+  pull_request:
+
+permissions:
+  contents: write       <span class="c"># resolving a fixed thread needs it; nothing is pushed</span>
+  pull-requests: write
+  issues: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: thomas-sodon/answerable-ai-review@v0
+        with:
+          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          <span class="c"># or: claude-code-oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}</span>
+      <span class="c"># Optional: fail while any finding is still unanswered.</span>
+      - uses: thomas-sodon/answerable-ai-review@v0
+        with:
+          mode: replies</pre>
+          </div>
+          <p class="flag"><code>@v0</code> keeps the example short. Because the action receives your Anthropic credential, pin a full commit SHA in your own workflow. Every input is listed in the <a href="https://github.com/thomas-sodon/answerable-ai-review/blob/main/docs/REFERENCE.md#github-action-inputs">reference</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band pink" id="answering">
+    <div class="wrap">
+      <h2>Three ways to answer a finding</h2>
+      <p class="intro">The merge waits until every posted finding has one of these. Nothing needs to be dismissed by hand, and nothing gets reposted on the next run.</p>
+      <div class="ways">
+        <div class="way">
+          <span class="verb">Fix it</span>
+          <p>Push the fix. On the next run Answerable checks the thread against the new code, resolves it, and replies with the evidence.</p>
+        </div>
+        <div class="way">
+          <span class="verb">Dispute it</span>
+          <p>Reply on the thread to say why it's wrong. Any reply counts as an answer, and a finding whose thread is still open is never posted again.</p>
+        </div>
+        <div class="way">
+          <span class="verb">Track it</span>
+          <p>Reply with an issue number or link, or open an issue for it. A finding that an open issue already tracks isn't posted again and doesn't fail the run.</p>
+        </div>
+      </div>
+      <p class="later">A bug that comes back after someone resolved its thread doesn't slip through: the thread is unresolved with a reply that the defect persists, and the run fails again.</p>
+    </div>
+  </section>
+
+  <section class="band" id="security">
+    <div class="wrap">
+      <h2>What it can touch, and what it costs</h2>
+      <div class="two">
+        <div class="list">
+          <div>
+            <h3>The model can only read</h3>
+            <p>No shell, edit or network tool is allowed, and the model never calls GitHub. Fetching the PR, posting comments and opening issues are done by Answerable's own Python code through the <code>gh</code> CLI.</p>
+          </div>
+          <div>
+            <h3>Credentials stay in the environment</h3>
+            <p>Your Anthropic credential and the GitHub token reach the reviewer only as environment variables. The reply check makes no Claude call and needs no Anthropic credential.</p>
+          </div>
+          <div>
+            <h3>Least-privilege token</h3>
+            <p>It runs on the workflow's own <code>github.token</code>. Check out with <code>persist-credentials: false</code> so the write-capable token stays out of git config. The reply check needs only read access.</p>
+          </div>
+        </div>
+        <div class="list">
+          <div>
+            <h3>What leaves your runner</h3>
+            <p>The PR title, description and diff, and any file the model reads, are sent to Anthropic for the review. Forked pull requests don't receive repository secrets, so the review doesn't run on them.</p>
+          </div>
+          <div>
+            <h3>You pay Anthropic, not me</h3>
+            <p>Answerable is free. Model usage is billed to the key you provide. Verification roughly doubles the model cost of a run that has findings; turn it off with <code>verify-findings: false</code> if you'd rather save that.</p>
+          </div>
+          <div>
+            <h3>Also a command-line tool</h3>
+            <p>Python 3.11+ and an authenticated <code>gh</code>. Run <code>answerable --repo owner/repo --pr 42 --dry-run</code> to print findings without posting anything.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band green" id="help">
+    <div class="wrap">
+      <h2>Want it running without the fiddling?</h2>
+      <p class="intro">Answerable stays free. If you'd rather I set it up, or you want to talk through your own agent, these are fixed prices through Stripe, and I'll email you within one business day.</p>
+      <div class="prices">
+        <div class="price">
+          <h3>Answerable, set up on your repo</h3>
+          <div class="amt">$99</div>
+          <p>I install and configure Answerable on your GitHub repository, run it on a real pull request with you, and show you how to adjust it.</p>
+          <a class="btn" href="https://buy.stripe.com/14AfZabnWgcQg6KfvHebu01">Get set up</a>
+        </div>
+        <div class="price">
+          <h3>Claude agent consult</h3>
+          <div class="amt">$49 <small style="font-size:16px;font-weight:500;color:#4a4a4a;letter-spacing:0">30 min</small></div>
+          <p>A focused video call on the Claude Agent SDK, Claude Code workflows, or the design of your agent: tools, guardrails, evaluation and human checkpoints.</p>
+          <a class="btn" href="https://buy.stripe.com/4gM3coajS1hW2fU3MZebu02">Book a consult</a>
+        </div>
+        <div class="price alt">
+          <h3>Support Answerable</h3>
+          <div class="amt">From $1</div>
+          <p>If it catches something for you, chip in whatever you like to support its maintenance.</p>
+          <a class="btn" href="https://buy.stripe.com/6oUaEQ2Rq0dScUyerDebu00">Pay what you want</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <div class="wrap"><span>&copy; 2026 <a href="/">Thomas Sodon</a></span><span>Questions? <a href="mailto:contact@thomassodon.com">contact@thomassodon.com</a></span></div>
+</footer>
+<script>
+document.getElementById('copy').addEventListener('click', async (e) => {
+  const btn = e.currentTarget;
+  try {
+    await navigator.clipboard.writeText(document.getElementById('yaml').textContent);
+    btn.textContent = 'Copied';
+  } catch {
+    btn.textContent = 'Select and copy';
+  }
+  setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+});
+</script>
+</body>
+</html>

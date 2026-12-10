@@ -1,17 +1,18 @@
 # thomassodon.com
 
-Source for [thomassodon.com](https://thomassodon.com/), Thomas Sodon's personal site: static pages in `public/` with inline CSS and no build step.
+Source for [thomassodon.com](https://thomassodon.com/), Thomas Sodon's personal site: static pages with inline CSS and no build step.
 
-| Path | What it is |
-| --- | --- |
-| `/` | The home page, `public/index.html` |
-| `/consentlane` | ConsentLane, `public/consentlane.html`: the free generator plus the hosted-plan preorder and CLI sign-up |
-| `/go/consentlane-monthly`, `/go/consentlane-once` | Count a preorder click, then redirect to the Stripe Payment Link |
-| `POST /consentlane/signup` | Stores an "email me when the CLI ships" address |
+| Path | File | What it is |
+| --- | --- | --- |
+| `/` | `public/index.html` | Home page |
+| `/answerable` | `public/answerable.html` | Product page for [answerable-ai-review](https://github.com/thomas-sodon/answerable-ai-review) |
+| `/consentlane` | `public/consentlane.html` | ConsentLane: the free App Review consent generator, plus the hosted-plan preorder and CLI sign-up |
+| `/go/consentlane-monthly`, `/go/consentlane-once` | `src/worker.js` | Count a preorder click, then redirect to the Stripe Payment Link |
+| `POST /consentlane/signup` | `src/worker.js` | Stores an "email me when the CLI ships" address |
 
 ## How it's served
 
-A Cloudflare Worker (`src/worker.js`, config in `wrangler.jsonc`) serves the pages on the custom domains `thomassodon.com` and `www.thomassodon.com`. It 301-redirects `www` to the bare domain and sends any other path to the home page. The HTML is bundled into the Worker as a text module, so there is no separate asset upload.
+A Cloudflare Worker (`src/worker.js`, config in `wrangler.jsonc`) serves the page on the custom domains `thomassodon.com` and `www.thomassodon.com`. It 301-redirects `www` to the bare domain, serves the pages above plus `robots.txt` and `sitemap.xml`, and sends any other path to the home page. The HTML is bundled into the Worker as a text module, so there is no separate asset upload.
 
 The Worker also counts page loads in a D1 database (binding `DB`, schema in `schema.sql`): one row per UTC day and path. It skips crawlers, link previews, scripts and prefetches, and stores no cookies, IP addresses or user agents. A reload served from the browser cache (5 minutes) isn't counted, so the count sits between unique visitors and raw page loads. If the binding is missing, pages still load and nothing is counted, and sign-ups answer "unavailable".
 
@@ -19,21 +20,36 @@ The ConsentLane page in this repo differs from `index.html` in [thomas-sodon/con
 
 ## Deploy
 
-First deploy after the D1 change, once:
+CI deploys it: `.github/workflows/deploy.yml` builds the Worker on every pull request (a dry run, no upload), and on every push to `main` deploys it and then checks that the live pages match the commit byte for byte. Run the workflow by hand from the Actions tab to redeploy `main`.
+
+It needs a `CLOUDFLARE_API_TOKEN` repository secret: a Cloudflare API token with Workers Scripts edit, Workers Routes edit and DNS edit on the account in `wrangler.jsonc`, which owns `thomassodon.com`. If a deploy is refused over the D1 binding, add D1 edit to it as well.
+
+### Once, before the first deploy with the D1 binding
+
+Do this before merging the change that added it, because merging deploys. The dry-run build passes with the placeholder ID in `wrangler.jsonc`, but a real deploy needs the real one.
 
 ```bash
 npx wrangler@4 d1 create thomassodon-site
-# paste the printed database_id into wrangler.jsonc in place of REPLACE_WITH_ID_FROM_wrangler_d1_create
+# put the printed database_id in wrangler.jsonc in place of REPLACE_WITH_ID_FROM_wrangler_d1_create, and commit it
 npx wrangler@4 d1 execute thomassodon-site --remote --file schema.sql
 ```
 
-Then, every time:
+These need a token with D1 edit on the same account.
+
+To deploy from your own machine instead:
 
 ```bash
 npx wrangler@4 deploy
 ```
 
-This needs a Cloudflare API token with Workers Scripts edit, Workers Routes edit, DNS edit and D1 edit on the account that owns `thomassodon.com`. Deploys fail while the placeholder database ID is in `wrangler.jsonc`, so the preorder test can't go live with counting switched off.
+## CI
+
+Pull requests are reviewed by [Answerable](https://github.com/thomas-sodon/answerable-ai-review), pinned to a release commit:
+
+- `.github/workflows/answerable-ai-review.yml` runs the `review` job (Claude reviews the diff and posts findings inline) and then the `replies` job, which fails while any finding is unanswered.
+- `.github/workflows/answerable-ai-review-replies.yml` re-runs the `replies` check when someone replies to a finding, so the gate can turn green without another push.
+
+It needs a `CLAUDE_CODE_OAUTH_TOKEN` repository secret. To make findings block merging, add `review` and `replies` as required status checks on `main`.
 
 ## Contact and payments
 
