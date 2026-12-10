@@ -98,17 +98,49 @@ function signupReply(request, page, status) {
   });
 }
 
+const MAX_SIGNUP_BYTES = 4096;
+
+// Reads at most `max` bytes of the body, or returns null if it is longer.
+// Counts what arrives rather than trusting Content-Length, which a chunked
+// upload doesn't send, so a large body is never buffered whole.
+async function readBody(request, max) {
+  const declared = request.headers.get("content-length");
+  if (declared !== null && !(Number(declared) <= max)) return null;
+  if (!request.body) return new Uint8Array(0);
+  const reader = request.body.getReader();
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const body = new Uint8Array(size);
+  let at = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, at);
+    at += chunk.byteLength;
+  }
+  return body;
+}
+
 async function handleSignup(request, env, url, signup) {
   // Browsers send Origin on a form post; only this site's own pages may post.
   const origin = request.headers.get("origin");
   if (origin && origin !== url.origin) return signupReply(request, signup.page, "forbidden");
-  if (Number(request.headers.get("content-length") || 0) > 4096) {
-    return signupReply(request, signup.page, "invalid");
-  }
+
+  const body = await readBody(request, MAX_SIGNUP_BYTES);
+  if (body === null) return signupReply(request, signup.page, "invalid");
 
   let form;
   try {
-    form = await request.formData();
+    const type = request.headers.get("content-type") || "";
+    form = await new Response(body, { headers: { "content-type": type } }).formData();
   } catch {
     return signupReply(request, signup.page, "invalid");
   }
