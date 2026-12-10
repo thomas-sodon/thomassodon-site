@@ -167,7 +167,8 @@ export default {
 
     const page = PAGES[url.pathname];
     if (page) {
-      count(request, env, ctx, page[1]);
+      // The reload after a no-JS sign-up (?signup=...) isn't a new visit.
+      if (!url.searchParams.has("signup")) count(request, env, ctx, page[1]);
       return new Response(page[0], {
         headers: {
           "content-type": "text/html; charset=utf-8",

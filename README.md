@@ -26,7 +26,7 @@ It needs a `CLOUDFLARE_API_TOKEN` repository secret: a Cloudflare API token with
 
 ### Once, before the first deploy with the D1 binding
 
-Do this before merging the change that added it, because merging deploys. The dry-run build passes with the placeholder ID in `wrangler.jsonc`, but a real deploy needs the real one.
+Do this before merging the change that added it, because merging deploys. The pull request build fails while `wrangler.jsonc` still has the placeholder ID, so it can't reach `main` by accident.
 
 ```bash
 npx wrangler@4 d1 create thomassodon-site
