@@ -1,0 +1,115 @@
+name: Deploy
+
+on:
+  # Pull requests: build the Worker without uploading it, so a broken bundle
+  # fails before it reaches main. Needs no secrets, so it also runs on forks.
+  pull_request:
+  # main: build, deploy to thomassodon.com, then check the live pages.
+  push:
+    branches: [main]
+  # Redeploy main by hand, for example after rotating the API token.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  WRANGLER_VERSION: 4.173.0
+  WRANGLER_SEND_METRICS: "false"
+  WRANGLER_HIDE_BANNER: "true"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      # Wrangler 4 needs Node 22.19 or newer.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Build (dry run)
+        run: npx --yes "wrangler@${WRANGLER_VERSION}" deploy --dry-run --outdir dist
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://thomassodon.com/
+    # One deploy at a time; never cancel one halfway. The group runs jobs in
+    # the order their builds finish, not push order, so the first step below
+    # skips any deploy whose commit is no longer the head of main.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      # Inside the group no other deploy can start, so a commit that is still
+      # main's head here is the newest one; a newer push's deploy waits and
+      # runs after this. Also stops a re-run of an old push from going live.
+      - name: Skip if main has moved on
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head="$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq .sha)"
+          if [ "$head" = "$GITHUB_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::main is at $head, not $GITHUB_SHA; skipping this stale deploy."
+          fi
+      - uses: actions/checkout@v5
+        if: steps.head.outputs.current == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        if: steps.head.outputs.current == 'true'
+        with:
+          node-version: 22
+      - name: Deploy
+        if: steps.head.outputs.current == 'true'
+        env:
+          # Workers Scripts edit, Workers Routes edit and DNS edit on the
+          # account in wrangler.jsonc.
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Add a CLOUDFLARE_API_TOKEN secret to deploy."
+            exit 1
+          fi
+          npx --yes "wrangler@${WRANGLER_VERSION}" deploy
+      # The Worker serves each page from the bundle unchanged, so the live
+      # bytes must match the commit. Retries for up to two minutes while the
+      # new version reaches every edge.
+      - name: Check the live site
+        if: steps.head.outputs.current == 'true'
+        run: |
+          set -u
+          pages="/ public/index.html
+          /answerable public/answerable.html
+          /consentlane public/consentlane.html"
+          deadline=$(( $(date +%s) + 120 ))
+          while :; do
+            failed=""
+            while read -r path file; do
+              if ! curl -fsS --max-time 15 "https://thomassodon.com${path}?ci=${GITHUB_SHA}" -o live.html \
+                 || ! cmp -s live.html "$file"; then
+                failed="$failed $path"
+              fi
+            done <<< "$pages"
+            for path in /robots.txt /sitemap.xml; do
+              curl -fsS --max-time 15 -o /dev/null "https://thomassodon.com${path}" || failed="$failed $path"
+            done
+            if [ -z "$failed" ]; then
+              echo "Live site matches ${GITHUB_SHA}."
+              exit 0
+            fi
+            if [ "$(date +%s)" -ge "$deadline" ]; then
+              echo "::error::These paths don't serve this commit's pages:$failed"
+              exit 1
+            fi
+            sleep 10
+          done
