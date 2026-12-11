@@ -17,7 +17,7 @@ Sitemap: https://thomassodon.com/sitemap.xml
 
 const SITEMAP = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://thomassodon.com/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://thomassodon.com/</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://thomassodon.com/consentlane</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://thomassodon.com/answerable</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://thomassodon.com/consentlane/guide</loc><lastmod>2026-12-11</lastmod></url>
