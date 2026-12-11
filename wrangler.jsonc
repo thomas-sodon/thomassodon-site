@@ -8,14 +8,14 @@
     { "pattern": "thomassodon.com", "custom_domain": true },
     { "pattern": "www.thomassodon.com", "custom_domain": true }
   ],
-  // Page-load counts and CLI sign-ups. Create the database once with
-  // `npx wrangler@4 d1 create thomassodon-site`, paste its ID below, then apply
-  // schema.sql (see README). Deploys fail until the placeholder is replaced.
+  // Page-load counts and CLI sign-ups. Created with
+  // `npx wrangler@4 d1 create thomassodon-site`; tables come from schema.sql
+  // (see README).
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "thomassodon-site",
-      "database_id": "REPLACE_WITH_ID_FROM_wrangler_d1_create"
+      "database_id": "b42451b4-0567-4c0b-9f16-b71fc244bdd3"
     }
   ]
 }
