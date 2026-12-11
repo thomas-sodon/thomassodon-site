@@ -29,6 +29,14 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      # The dry run accepts a placeholder D1 database ID, but the real deploy
+      # that merging triggers doesn't, so stop the placeholder reaching main.
+      - name: Check the D1 database ID is set
+        run: |
+          if grep -q 'REPLACE_WITH_ID' wrangler.jsonc; then
+            echo "::error file=wrangler.jsonc::Replace the placeholder D1 database_id first (README: Once, before the first deploy with the D1 binding)."
+            exit 1
+          fi
       - name: Build (dry run)
         run: npx --yes "wrangler@${WRANGLER_VERSION}" deploy --dry-run --outdir dist
 
@@ -90,7 +98,8 @@ jobs:
           set -u
           pages="/ public/index.html
           /answerable public/answerable.html
-          /consentlane public/consentlane.html"
+          /consentlane public/consentlane.html
+          /consentlane/guide public/consentlane-guide.html"
           deadline=$(( $(date +%s) + 120 ))
           while :; do
             failed=""
