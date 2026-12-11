@@ -57,7 +57,7 @@ pre{overflow-x:auto;padding:16px;font:13.5px/1.6 "JetBrains Mono",ui-monospace,M
 .cta h2{margin-top:0;font-size:26px}
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:8px;font-weight:700;font-size:16px;text-decoration:none;background:var(--ink);color:var(--bg);border:2px solid var(--ink)}
-.btn:hover,.btn:focus-visible{background:var(--em);border-color:var(--em);color:var(--on-em)}
+.btn:hover,.btn:focus-visible{background:var(--em-ink);border-color:var(--em-ink);color:var(--bg)}
 .btn.ghost{background:transparent;color:var(--ink)}
 .btn.ghost:hover,.btn.ghost:focus-visible{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 footer .col{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;font-size:14px;color:var(--soft)}
@@ -68,9 +68,9 @@ footer .col{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24
   <div class="col">
     <div class="top"><a href="https://thomassodon.com/">Thomas Sodon</a><a href="/consentlane">ConsentLane generator →</a></div>
     <h1>App Review 5.1.2(i) and third-party AI: what to ship so the reviewer can see consent</h1>
-    <p class="lede">If your iOS app sends what people type, say or photograph to OpenAI, Anthropic, Google Gemini or another AI provider, App Review expects you to tell people where it goes and to get their explicit permission first. This guide covers what the rule says, what a consent flow a reviewer can verify looks like, and the review notes that point them to it.</p>
+    <p class="lede">If your iOS app sends personal data, such as what people type, say or photograph, to OpenAI, Anthropic, Google Gemini or another AI provider, App Review expects you to tell people where it goes and to get their explicit permission first. This guide covers what the rule says, what a consent flow a reviewer can verify looks like, and the review notes that point them to it.</p>
     <p class="date">Thomas Sodon · December 11, 2026</p>
-    <p class="warn"><b>Not legal advice, and no guarantee.</b> This is a practical reading of Apple's published guideline. Apple's reviewers decide; always check the current <a href="https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage">App Review Guidelines</a> yourself.</p>
+    <p class="warn"><b>Not legal advice, and no guarantee.</b> This is a practical reading of Apple's published guideline. Apple's reviewers decide; always check the current <a href="https://developer.apple.com/app-store/review/guidelines/#data-use-and-sharing">App Review Guidelines</a> yourself.</p>
   </div>
 </header>
 
@@ -78,12 +78,12 @@ footer .col{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24
   <div class="col">
 
     <h2>What the rule says</h2>
-    <p>Guideline 5.1.2 (Data Use and Sharing) already required permission before using or sharing someone's personal data. Apple's <a href="https://developer.apple.com/news/?id=ey6d8onl">November 13, 2025 guidelines update</a> named AI explicitly. Its summary of the change to 5.1.2(i):</p>
+    <p>Guideline 5.1.2 (Data Use and Sharing) already required permission, unless otherwise permitted by law, before using or sharing someone's personal data. Apple's <a href="https://developer.apple.com/news/?id=ey6d8onl">November 13, 2025 guidelines update</a> named AI explicitly. Its summary of the change to 5.1.2(i):</p>
     <div class="quote">"Clarifies that you must clearly disclose where personal data will be shared with third parties, including with third-party AI, and obtain explicit permission before doing so."<small>Apple Developer News, "Updated App Review Guidelines now available", November 13, 2025</small></div>
     <p>Two requirements are packed into that sentence:</p>
     <ol>
-      <li><b>Clear disclosure of where the data goes.</b> Name the provider. "Our AI partner" doesn't say where.</li>
-      <li><b>Explicit permission before sharing.</b> The person makes a choice before the first request leaves the app, and saying no is a real option.</li>
+      <li><b>Clear disclosure of where the data goes.</b> The safest reading is to name the provider; "our AI partner" leaves the reviewer guessing.</li>
+      <li><b>Explicit permission before sharing.</b> The person makes a choice before the first request leaves the app. I'd also make saying no a real option.</li>
     </ol>
 
     <h2>Does it apply to my app?</h2>
@@ -95,7 +95,7 @@ footer .col{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24
     </ul>
 
     <h2>A consent flow a reviewer can verify</h2>
-    <p>A reviewer has a fresh install and limited time. Make the consent easy to find, easy to read and easy to test:</p>
+    <p>Assume the reviewer has a fresh install and limited time. Make the consent easy to find, easy to read and easy to test:</p>
     <ul>
       <li><b>Show it before the first request.</b> Not after the first answer comes back, and not on a screen the reviewer has to dig for. A good trigger is the first tap on the AI feature.</li>
       <li><b>Name the provider and the data.</b> "Sends the photo you take and the text you type to OpenAI to suggest meals." Link the provider's privacy policy.</li>
@@ -146,7 +146,7 @@ struct AIConsentView: View {
 func hasAIConsent() -> Bool {
     UserDefaults.standard.integer(forKey: "aiConsentVersion") >= aiConsentVersion
 }</code></pre></div>
-    <p>The important part is the gate: every code path that calls the provider checks <code>hasAIConsent()</code> first, including retries and background tasks. The settings toggle that withdraws consent can simply set <code>aiConsentVersion</code> in <code>UserDefaults</code> back to 0.</p>
+    <p>The important part is the gate: every code path that calls the provider checks <code>hasAIConsent()</code> first, including retries and background tasks. Present the view with <code>.sheet</code> or <code>.fullScreenCover</code> so <code>dismiss()</code> closes it. The settings toggle that withdraws consent can set the <code>"aiConsentVersion"</code> key back to 0, for example <code>UserDefaults.standard.set(0, forKey: "aiConsentVersion")</code>. As written, Don't Allow stores nothing, so the screen appears again the next time someone taps the feature; store the refusal too if you'd rather not ask again.</p>
 
     <h2>App Review notes that walk the reviewer to it</h2>
     <p>The notes field in App Store Connect is where you tell the reviewer how to reach the screen. Be literal: which button, on which tab, from a fresh install.</p>
@@ -183,7 +183,7 @@ Demo account (if sign-in is required): reviewer@example.com / ********</code></p
     <h3>Is a privacy policy update enough on its own?</h3>
     <p>The rule asks for explicit permission before sharing. A policy page discloses, but it doesn't give the person a moment to say yes or no, so pair it with an in-app consent step.</p>
     <h3>Do I need to ask on every launch?</h3>
-    <p>No. Ask once, store the answer, and ask again when what you send, who receives it or why changes. The version number above handles that.</p>
+    <p>The guideline doesn't say so. A common approach is to ask once, store the answer, and ask again when what you send, who receives it or why changes. The version number above handles that.</p>
     <h3>We use several providers and pick one per request.</h3>
     <p>Name all of them on the screen and in the policy. If you add one later, bump the consent version.</p>
 
@@ -200,7 +200,7 @@ Demo account (if sign-in is required): reviewer@example.com / ********</code></p
 </main>
 
 <footer class="band" style="padding-block:20px 28px">
-  <div class="col"><span>By <a href="https://thomassodon.com/">Thomas Sodon</a> · <a href="https://github.com/thomas-sodon/consent-lane">ConsentLane on GitHub</a></span><span>Not affiliated with Apple, OpenAI, Anthropic, Google or Mistral. App Store is a trademark of Apple Inc.</span></div>
+  <div class="col"><span>By <a href="https://thomassodon.com/">Thomas Sodon</a> · <a href="https://github.com/thomas-sodon/consent-lane">ConsentLane on GitHub</a></span><span>Not affiliated with Apple, OpenAI, Anthropic or Google. App Store is a trademark of Apple Inc.</span></div>
 </footer>
 </body>
 </html>
