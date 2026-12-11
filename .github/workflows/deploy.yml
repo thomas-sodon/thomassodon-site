@@ -98,7 +98,8 @@ jobs:
           set -u
           pages="/ public/index.html
           /answerable public/answerable.html
-          /consentlane public/consentlane.html"
+          /consentlane public/consentlane.html
+          /consentlane/guide public/consentlane-guide.html"
           deadline=$(( $(date +%s) + 120 ))
           while :; do
             failed=""
