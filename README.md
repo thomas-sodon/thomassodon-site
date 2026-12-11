@@ -91,4 +91,6 @@ npx wrangler@4 d1 execute thomassodon-site --remote --command \
   "SELECT email, created_at FROM signups WHERE list = 'consentlane-cli' ORDER BY created_at"
 ```
 
+The sign-up count is the easiest of the three to pad. The form has a honeypot field, the Worker refuses posts made from other sites' pages, and it allows about 5 sign-ups a minute from one IP. That slows a script; it does not stop one spread over many addresses. Before applying the 40 sign-up rule, read the list (the last query) and drop obvious junk: bursts in the same minute, throwaway domains, addresses that follow a pattern. Nobody confirms their address, so the launch email should also say how to get off the list.
+
 Preorders are in the Stripe Dashboard: Payment Links shows the payments on each link, and Payments can be filtered by the `source` metadata. When the window ends, give the three numbers to the new-software-idea skill as a re-vet of ConsentLane.

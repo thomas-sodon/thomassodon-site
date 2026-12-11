@@ -86,7 +86,12 @@ function count(request, env, ctx, path) {
 function signupReply(request, page, status) {
   const wantsJson = (request.headers.get("accept") || "").includes("application/json");
   if (wantsJson) {
-    const code = status === "ok" ? 200 : status === "invalid" ? 400 : status === "forbidden" ? 403 : 503;
+    const code =
+      status === "ok" ? 200
+      : status === "invalid" ? 400
+      : status === "forbidden" ? 403
+      : status === "busy" ? 429
+      : 503;
     return new Response(JSON.stringify({ ok: status === "ok", status }), {
       status: code,
       headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
@@ -98,27 +103,31 @@ function signupReply(request, page, status) {
   });
 }
 
-// What a no-JS visitor sees after a sign-up. Keep in step with `say` in the
-// page's inline script, which shows the same text when JS is on.
-const SIGNUP_MESSAGES = {
-  ok: "Thanks, you're on the list. One email when the CLI ships.",
-  invalid: "That email address doesn't look right. Check it and try again.",
-  unavailable: "Sign-ups aren't working right now. Email contact@thomassodon.com and I'll add you.",
-};
+// Which of #cliMsg's data-* messages each ?signup=<status> shows. The text
+// lives once, on #cliMsg in the page, where its inline script reads it too.
+// A Map, so a crafted status such as "constructor" finds nothing inherited.
+const SIGNUP_RESULTS = new Map([
+  ["ok", "ok"],
+  ["invalid", "invalid"],
+  ["busy", "busy"],
+  ["unavailable", "unavailable"],
+  ["forbidden", "unavailable"],
+]);
 
 // Serves a page with the sign-up result already written into #cliMsg, so the
-// redirect after a no-JS form post shows whether it worked.
+// redirect after a no-JS form post shows whether it worked. Unknown statuses
+// get the "unavailable" message, the same as the page script's show().
 function withSignupResult(html, status) {
-  const ok = status === "ok";
-  const text = SIGNUP_MESSAGES[status] || SIGNUP_MESSAGES.unavailable;
+  const key = SIGNUP_RESULTS.get(status) || "unavailable";
   const page = new Response(html, {
     headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
   });
   return new HTMLRewriter()
     .on("#cliMsg", {
       element(el) {
-        el.setInnerContent(text);
-        el.setAttribute("data-state", ok ? "ok" : "err");
+        const text = el.getAttribute(`data-${key}`);
+        if (text) el.setInnerContent(text);
+        el.setAttribute("data-state", key === "ok" ? "ok" : "err");
       },
     })
     .transform(page);
@@ -177,6 +186,21 @@ async function handleSignup(request, env, url, signup) {
 
   const email = String(form.get("email") || "").trim().toLowerCase();
   if (email.length > 254 || !EMAIL.test(email)) return signupReply(request, signup.page, "invalid");
+
+  // A few sign-ups a minute per IP is plenty for people and slows a script
+  // that would pad the count the stop rule reads. The IP is only a counter key
+  // and is never stored. Without the binding, or if the limiter errors, the
+  // sign-up goes ahead: losing a real address is worse than one extra row.
+  if (env.SIGNUP_LIMIT) {
+    const ip = request.headers.get("cf-connecting-ip") || "unknown";
+    let allowed = true;
+    try {
+      ({ success: allowed } = await env.SIGNUP_LIMIT.limit({ key: `${signup.list}:${ip}` }));
+    } catch (err) {
+      console.error("signup limit failed", signup.list, err);
+    }
+    if (allowed === false) return signupReply(request, signup.page, "busy");
+  }
 
   if (!env.DB) return signupReply(request, signup.page, "unavailable");
   try {

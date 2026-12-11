@@ -266,7 +266,11 @@ Add Anthropic to the consent screen and publish policy v4. Draft text for both i
         <button type="submit" class="copy">Email me when it ships</button>
       </div>
       <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-      <p class="hint" id="cliMsg" role="status" aria-live="polite">One email when it ships, nothing else. Email contact@thomassodon.com to have your address removed.</p>
+      <p class="hint" id="cliMsg" role="status" aria-live="polite"
+        data-ok="Thanks, you're on the list. One email when the CLI ships."
+        data-invalid="That email address doesn't look right. Check it and try again."
+        data-busy="Too many sign-ups from your connection just now. Wait a minute and try again."
+        data-unavailable="Sign-ups aren't working right now. Email contact@thomassodon.com and I'll add you.">One email when it ships, nothing else. Email contact@thomassodon.com to have your address removed.</p>
     </form>
   </div>
 </section>
@@ -631,20 +635,23 @@ render();
 {
 const form = document.getElementById('cliForm');
 const msg = document.getElementById('cliMsg');
-const say = {
-  ok: "Thanks, you're on the list. One email when the CLI ships.",
-  invalid: "That email address doesn't look right. Check it and try again.",
-  unavailable: "Sign-ups aren't working right now. Email contact@thomassodon.com and I'll add you.",
-};
-say.forbidden = say.unavailable;
+// The messages live on #cliMsg, where the Worker also reads them to show the
+// result of a sign-up made with JS off.
+const say = new Map([
+  ['ok', msg.dataset.ok],
+  ['invalid', msg.dataset.invalid],
+  ['busy', msg.dataset.busy],
+  ['unavailable', msg.dataset.unavailable],
+  ['forbidden', msg.dataset.unavailable],
+]);
 const show = (status) => {
-  const text = say[status] || say.unavailable;
+  const text = say.get(status) || say.get('unavailable');
   msg.textContent = text;
   msg.dataset.state = status === 'ok' ? 'ok' : 'err';
 };
-const back = new URLSearchParams(location.search).get('signup');
-if (back) {
-  show(back);
+// After a sign-up made without JS, the Worker has already written the result
+// into #cliMsg; drop ?signup= so a reload or a shared link doesn't repeat it.
+if (new URLSearchParams(location.search).has('signup')) {
   history.replaceState(null, '', location.pathname + location.hash);
 }
 form.addEventListener('submit', async (e) => {
