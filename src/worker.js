@@ -98,6 +98,32 @@ function signupReply(request, page, status) {
   });
 }
 
+// What a no-JS visitor sees after a sign-up. Keep in step with `say` in the
+// page's inline script, which shows the same text when JS is on.
+const SIGNUP_MESSAGES = {
+  ok: "Thanks, you're on the list. One email when the CLI ships.",
+  invalid: "That email address doesn't look right. Check it and try again.",
+  unavailable: "Sign-ups aren't working right now. Email contact@thomassodon.com and I'll add you.",
+};
+
+// Serves a page with the sign-up result already written into #cliMsg, so the
+// redirect after a no-JS form post shows whether it worked.
+function withSignupResult(html, status) {
+  const ok = status === "ok";
+  const text = SIGNUP_MESSAGES[status] || SIGNUP_MESSAGES.unavailable;
+  const page = new Response(html, {
+    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+  });
+  return new HTMLRewriter()
+    .on("#cliMsg", {
+      element(el) {
+        el.setInnerContent(text);
+        el.setAttribute("data-state", ok ? "ok" : "err");
+      },
+    })
+    .transform(page);
+}
+
 const MAX_SIGNUP_BYTES = 4096;
 
 // Reads at most `max` bytes of the body, or returns null if it is longer.
@@ -200,7 +226,9 @@ export default {
     const page = PAGES[url.pathname];
     if (page) {
       // The reload after a no-JS sign-up (?signup=...) isn't a new visit.
-      if (!url.searchParams.has("signup")) count(request, env, ctx, page[1]);
+      const signupStatus = url.searchParams.get("signup");
+      if (signupStatus !== null) return withSignupResult(page[0], signupStatus);
+      count(request, env, ctx, page[1]);
       return new Response(page[0], {
         headers: {
           "content-type": "text/html; charset=utf-8",
