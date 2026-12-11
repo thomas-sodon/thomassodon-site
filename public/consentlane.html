@@ -139,7 +139,7 @@ input[type=email]{width:100%;font-family:inherit;font-size:16px;line-height:1.4;
     <div class="top"><a href="https://thomassodon.com/">Thomas Sodon</a><span>Free and open source (<a href="https://github.com/thomas-sodon/consent-lane">MIT, on GitHub</a>). The generator runs in your browser; nothing you type into it leaves this page.</span></div>
     <h1>ConsentLane: prepare your AI feature for App Review</h1>
     <p class="lede">Rejected under guideline 5.1.2(i) for sending user data to a third-party AI without permission? Describe your app below and copy a consent screen (SwiftUI or React Native), a privacy policy paragraph and App Review notes that show the reviewer exactly where consent happens.</p>
-    <p class="warn"><b>These are drafts.</b> Review and edit everything before you ship it. This isn't legal advice, and no tool can promise App Review approval. Read Apple's own wording in <a href="https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage">guideline 5.1.2</a>.</p>
+    <p class="warn"><b>These are drafts.</b> Review and edit everything before you ship it. This isn't legal advice, and no tool can promise App Review approval. Read Apple's own wording in <a href="https://developer.apple.com/app-store/review/guidelines/#data-use-and-sharing">guideline 5.1.2</a>.</p>
   </div>
 </header>
 
@@ -289,7 +289,7 @@ Add Anthropic to the consent screen and publish policy v4. Draft text for both i
   <div class="wrap">
     <h3>Questions</h3>
     <div class="faq">
-      <div><h4>What does 5.1.2(i) ask for?</h4><p>In short: tell people clearly where their personal data goes, including to a third-party AI, and get their explicit permission before you send it. Apple's exact wording is in the <a href="https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage">App Review Guidelines</a>. For what a reviewer needs to see, and a checklist before you resubmit, read the <a href="/consentlane/guide">5.1.2(i) guide</a>.</p></div>
+      <div><h4>What does 5.1.2(i) ask for?</h4><p>In short: tell people clearly where their personal data goes, including to a third-party AI, and get their explicit permission before you send it. Apple's exact wording is in the <a href="https://developer.apple.com/app-store/review/guidelines/#data-use-and-sharing">App Review Guidelines</a>. For what a reviewer needs to see, and a checklist before you resubmit, read the <a href="/consentlane/guide">5.1.2(i) guide</a>.</p></div>
       <div><h4>Does my data go anywhere?</h4><p>Not from the generator: everything it makes is built by JavaScript in this page, and nothing you type into it is sent or stored. The page sends something only when you ask it to: your email if you sign up for the CLI, or you to Stripe if you preorder. The server counts page loads per day, with no cookies, and keeps no IP addresses.</p></div>
       <div><h4>Something wrong or missing?</h4><p>Email <a href="mailto:contact@thomassodon.com">contact@thomassodon.com</a>. If a reviewer told you what they wanted to see, I'd like to hear it so the templates get better.</p></div>
       <div><h4>How does the preorder work?</h4><p>You pay once now, through Stripe, and nothing renews. Your $19 month or $39 90 days start when the hosted plan launches. Email for a full refund any time before then. If it isn't live by March 31, 2027, every preorder is refunded in full.</p></div>
