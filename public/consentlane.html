@@ -27,7 +27,7 @@
    COLOUR white ground, black ink, emerald #00a86b for allow and copy, pale pink #ffd6e0 for the warning band
    TYPE Schibsted Grotesk 800 + Schibsted Grotesk, JetBrains Mono for code
    LAYOUT laptop: form left, phone right, outputs full width below; phone: title, phone, form, outputs */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0a0a0a,#eef6f1);--soft:light-dark(#4a4a4a,#a9c2b5);--line:light-dark(#d9dcda,#21402f);--panel:light-dark(#f5f7f6,#0a2017);--em:light-dark(#00a86b,#19c785);--em-ink:light-dark(#007a4d,#4fe0a6);--em-bg:light-dark(#e3f6ee,#0b3324);--pink:light-dark(#ffd6e0,#4a1d2a);--on-em:#ffffff}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0a0a0a,#eef6f1);--soft:light-dark(#4a4a4a,#a9c2b5);--line:light-dark(#d9dcda,#21402f);--panel:light-dark(#f5f7f6,#0a2017);--em:light-dark(#00a86b,#19c785);--em-ink:light-dark(#007a4d,#4fe0a6);--em-bg:light-dark(#e3f6ee,#0b3324);--pink:light-dark(#ffd6e0,#4a1d2a);--bad:light-dark(#b3123a,#ff8fab);--on-em:#ffffff}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0}
@@ -89,7 +89,7 @@ pre.prose{white-space:pre-wrap;font:15px/1.6 "Schibsted Grotesk",system-ui,sans-
 .check{list-style:none;display:grid;gap:10px;max-width:80ch}
 .check li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start}
 .check input{width:20px;height:20px;accent-color:var(--em);margin-top:2px}
-.support{background:var(--em);color:var(--on-em);margin-top:56px}
+.support{background:var(--em);color:var(--on-em)}
 .support .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px 48px;align-items:center}
 .support h3{color:var(--on-em)}
 .support p{margin-top:8px;max-width:60ch}
@@ -101,14 +101,42 @@ pre.prose{white-space:pre-wrap;font:15px/1.6 "Schibsted Grotesk",system-ui,sans-
 footer{border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr)}.stage{position:static;order:-1}.faq{grid-template-columns:minmax(0,1fr)}.support .wrap{grid-template-columns:minmax(0,1fr)}}
+.offer{background:var(--panel);border-block:1px solid var(--line);margin-top:56px}
+.tag{display:inline-block;background:var(--pink);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}
+.offer h3{margin-top:12px}
+.offer-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 40px;margin-top:28px;align-items:start}
+.sample figcaption{font-size:13px;color:var(--soft);margin-bottom:8px}
+.sample pre{white-space:pre-wrap;background:var(--bg);font-size:13px}
+.sample .bad{color:var(--bad);font-weight:600}
+.sample .good{color:var(--em-ink);font-weight:600}
+.plans{display:grid;gap:16px}
+.plan{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:10px}
+.plan:first-child{border-color:var(--em)}
+.price{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.price span{font-size:17px;font-weight:600;color:var(--soft);letter-spacing:0}
+.buy{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:8px 18px;border-radius:8px;background:var(--em);color:var(--on-em);font-weight:800;text-decoration:none}
+.buy:hover{filter:brightness(.92)}
+.buy:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.buy.alt{background:var(--ink);color:var(--bg)}
+.terms{margin-top:24px;font-size:15px;max-width:90ch}
+.cli-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 48px;align-items:start}
+.cli-grid p{margin-top:8px;max-width:60ch}
+form.signup{gap:8px}
+.signup-row{display:flex;flex-wrap:wrap;gap:8px}
+.signup-row input{flex:1 1 220px}
+input[type=email]{width:100%;font-family:inherit;font-size:16px;line-height:1.4;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+.copy:disabled{opacity:.6;cursor:default}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#cliMsg[data-state=ok]{color:var(--em-ink);font-weight:700}
+#cliMsg[data-state=err]{color:var(--bad);font-weight:700}
+@media(max-width:900px){.offer-grid,.cli-grid{grid-template-columns:minmax(0,1fr)}.tool{grid-template-columns:minmax(0,1fr)}.stage{position:static;order:-1}.faq{grid-template-columns:minmax(0,1fr)}.support .wrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}.phone{width:min(300px,100%)}pre{font-size:13px;padding:12px}}
 </style>
 </head>
 <body>
 <header class="band" style="padding-bottom:0">
   <div class="wrap">
-    <div class="top"><a href="https://thomassodon.com/">Thomas Sodon</a><span>Free and open source (<a href="https://github.com/thomas-sodon/consent-lane">MIT, on GitHub</a>). Runs in your browser; nothing you type leaves this page.</span></div>
+    <div class="top"><a href="https://thomassodon.com/">Thomas Sodon</a><span>Free and open source (<a href="https://github.com/thomas-sodon/consent-lane">MIT, on GitHub</a>). The generator runs in your browser; nothing you type into it leaves this page.</span></div>
     <h1>ConsentLane: prepare your AI feature for App Review</h1>
     <p class="lede">Rejected under guideline 5.1.2(i) for sending user data to a third-party AI without permission? Describe your app below and copy a consent screen (SwiftUI or React Native), a privacy policy paragraph and App Review notes that show the reviewer exactly where consent happens.</p>
     <p class="warn"><b>These are drafts.</b> Review and edit everything before you ship it. This isn't legal advice, and no tool can promise App Review approval. Read Apple's own wording in <a href="https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage">guideline 5.1.2</a>.</p>
@@ -185,11 +213,73 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
   </div>
 </main>
 
+<section class="band offer" id="hosted" aria-labelledby="hostedH">
+  <div class="wrap">
+    <p class="tag">Preorder · not built yet</p>
+    <h3 id="hostedH">Keep consent in step with every build</h3>
+    <p class="lede">This page gets one submission through. The hosted plan watches the ones after it: a GitHub App re-scans your iOS or React Native repo on every push and fails the check when a new LLM call has no matching consent text. It also hosts a versioned privacy and AI-disclosure page that you publish and link from App Store Connect.</p>
+    <div class="offer-grid">
+      <figure class="sample">
+        <figcaption>What the check would show on a pull request. An illustration: the hosted plan isn't built yet.</figcaption>
+<pre><span class="bad">✕ ConsentLane: 1 new AI call without consent text</span>
+
+Sources/Coach/CoachClient.swift:42
+  Anthropic · messages.create
+  sends: text you type, meal history
+
+Consent screen (AIConsentView.swift) names: OpenAI
+Hosted policy v3, published Nov 28, names: OpenAI
+
+Add Anthropic to the consent screen and publish policy v4. Draft text for both is attached.
+
+<span class="good">✓ 2 existing AI calls match their consent text</span></pre>
+      </figure>
+      <div class="plans">
+        <div class="plan">
+          <p class="price">$19<span> a month</span></p>
+          <p>For a solo developer: a re-scan on every push across your repos, and a hosted policy page for each app.</p>
+          <a class="buy" href="/go/consentlane-monthly">Preorder: $19 first month</a>
+          <p class="hint">Your prepaid month starts at launch. Nothing renews automatically: after that month, you choose whether to continue.</p>
+        </div>
+        <div class="plan">
+          <p class="price">$39<span> once</span></p>
+          <p>For one app and one release: re-scans on every push for 90 days, and the hosted policy page stays up after that.</p>
+          <a class="buy alt" href="/go/consentlane-once">Preorder: $39 once</a>
+          <p class="hint">Your 90 days start at launch. Nothing renews.</p>
+        </div>
+      </div>
+    </div>
+    <p class="terms"><b>How the preorder works.</b> You pay now through Stripe, and your plan starts when the hosted version launches, which I'm aiming for in March 2027. Email <a href="mailto:contact@thomassodon.com">contact@thomassodon.com</a> for a full refund any time before launch. If it isn't live by March 31, 2027, you'll be refunded in full without asking.</p>
+  </div>
+</section>
+
+<section class="band" id="cli" aria-labelledby="cliH">
+  <div class="wrap cli-grid">
+    <div>
+      <h3 id="cliH">Get the free CLI when it ships</h3>
+      <p>A command-line scan that finds every LLM SDK and endpoint in your repo, lists what each one sends and to whom, and fills in this page's outputs from what it finds. Free and MIT, like this page.</p>
+    </div>
+    <form class="signup" id="cliForm" method="post" action="/consentlane/signup">
+      <label class="l" for="cliEmail">Email</label>
+      <div class="signup-row">
+        <input type="email" id="cliEmail" name="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">
+        <button type="submit" class="copy">Email me when it ships</button>
+      </div>
+      <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <p class="hint" id="cliMsg" role="status" aria-live="polite"
+        data-ok="Thanks, you're on the list. One email when the CLI ships."
+        data-invalid="That email address doesn't look right. Check it and try again."
+        data-busy="Too many sign-ups from your connection just now. Wait a minute and try again."
+        data-unavailable="Sign-ups aren't working right now. Email contact@thomassodon.com and I'll add you.">One email when it ships, nothing else. Email contact@thomassodon.com to have your address removed.</p>
+    </form>
+  </div>
+</section>
+
 <section class="band support">
   <div class="wrap">
     <div>
       <h3>Free to use. Chip in if it got you through.</h3>
-      <p>ConsentLane has no account, no tracking and no paywall. If it saved you a resubmission, a few dollars helps me keep it updated as Apple's rules and AI SDKs change.</p>
+      <p>The generator has no account, no paywall and no cookies or tracking scripts. If it saved you a resubmission, a few dollars helps me keep it updated as Apple's rules and AI SDKs change.</p>
     </div>
     <a class="give" href="https://donate.stripe.com/28E8wIbnW5yc6wagzLebu03">Pay what you want, from $1</a>
   </div>
@@ -200,8 +290,11 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
     <h3>Questions</h3>
     <div class="faq">
       <div><h4>What does 5.1.2(i) ask for?</h4><p>In short: tell people clearly where their personal data goes, including to a third-party AI, and get their explicit permission before you send it. Apple's exact wording is in the <a href="https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage">App Review Guidelines</a>.</p></div>
-      <div><h4>Does my data go anywhere?</h4><p>No. Everything is generated by JavaScript in this page. Nothing you type is sent or stored.</p></div>
+      <div><h4>Does my data go anywhere?</h4><p>Not from the generator: everything it makes is built by JavaScript in this page, and nothing you type into it is sent or stored. The page sends something only when you ask it to: your email if you sign up for the CLI, or you to Stripe if you preorder. The server counts page loads per day, with no cookies, and keeps no IP addresses.</p></div>
       <div><h4>Something wrong or missing?</h4><p>Email <a href="mailto:contact@thomassodon.com">contact@thomassodon.com</a>. If a reviewer told you what they wanted to see, I'd like to hear it so the templates get better.</p></div>
+      <div><h4>How does the preorder work?</h4><p>You pay once now, through Stripe, and nothing renews. Your $19 month or $39 90 days start when the hosted plan launches. Email for a full refund any time before then. If it isn't live by March 31, 2027, every preorder is refunded in full.</p></div>
+      <div><h4>Is the hosted plan open source too?</h4><p>Yes. The generator, and the CLI and GitHub App when they ship, are MIT on GitHub, and you can run them yourself. The plan pays for the hosted copy: the scan on every push, and a policy page that stays up.</p></div>
+      <div><h4>Will it get my app approved?</h4><p>No tool can promise that; approval is Apple's call. It keeps your consent screen, your policy and your code naming the same providers and the same data.</p></div>
     </div>
   </div>
 </section>
@@ -536,6 +629,46 @@ $('f').addEventListener('input', render);
 $('f').addEventListener('submit', (e) => e.preventDefault());
 renderTabs();
 render();
+}
+</script>
+<script>
+{
+const form = document.getElementById('cliForm');
+const msg = document.getElementById('cliMsg');
+// The messages live on #cliMsg, where the Worker also reads them to show the
+// result of a sign-up made with JS off.
+const say = new Map([
+  ['ok', msg.dataset.ok],
+  ['invalid', msg.dataset.invalid],
+  ['busy', msg.dataset.busy],
+  ['unavailable', msg.dataset.unavailable],
+  ['forbidden', msg.dataset.unavailable],
+]);
+const show = (status) => {
+  const text = say.get(status) || say.get('unavailable');
+  msg.textContent = text;
+  msg.dataset.state = status === 'ok' ? 'ok' : 'err';
+};
+// After a sign-up made without JS, the Worker has already written the result
+// into #cliMsg; drop ?signup= so a reload or a shared link doesn't repeat it.
+if (new URLSearchParams(location.search).has('signup')) {
+  history.replaceState(null, '', location.pathname + location.hash);
+}
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = form.querySelector('button');
+  btn.disabled = true;
+  try {
+    const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { accept: 'application/json' } });
+    const data = await res.json().catch(() => ({}));
+    show(data.status);
+    if (data.ok) form.reset();
+  } catch (err) {
+    show('unavailable');
+  } finally {
+    btn.disabled = false;
+  }
+});
 }
 </script>
 </body>
