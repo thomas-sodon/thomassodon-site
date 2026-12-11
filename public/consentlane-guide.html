@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>App Review guideline 5.1.2(i) and third-party AI: a practical guide for iOS apps</title>
+<meta name="description" content="What Apple's guideline 5.1.2(i) asks of iOS apps that send user data to OpenAI, Anthropic, Gemini or another AI provider, and how to build the consent screen, privacy policy section and App Review notes so a reviewer can verify it.">
+<link rel="canonical" href="https://thomassodon.com/consentlane/guide">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2300a86b'/%3E%3Cpath d='M18 33l9 9 19-20' stroke='%23fff' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta property="og:title" content="App Review 5.1.2(i) and third-party AI: a practical guide">
+<meta property="og:description" content="What the rule asks for, a consent screen in SwiftUI, a review-notes template and a pre-submission checklist for iOS apps that call an AI API.">
+<meta property="og:url" content="https://thomassodon.com/consentlane/guide">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Thomas Sodon">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="App Review 5.1.2(i) and third-party AI: a practical guide">
+<meta name="twitter:description" content="What the rule asks for, a SwiftUI consent screen, a review-notes template and a checklist for iOS apps that call an AI API.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"App Review guideline 5.1.2(i) and third-party AI: a practical guide for iOS apps","url":"https://thomassodon.com/consentlane/guide","datePublished":"2026-12-11","dateModified":"2026-12-11","author":{"@type":"Person","name":"Thomas Sodon","url":"https://thomassodon.com"},"about":["App Store Review Guidelines","guideline 5.1.2(i)","iOS privacy","AI consent"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a calm, practical explainer for an iOS developer with a rejection in hand
+   IDEA what the rule asks, then exactly what to ship so a reviewer can see it
+   COLOUR white ground, black ink, emerald #00a86b for actions, pale pink #ffd6e0 for cautions (same as /consentlane)
+   TYPE Schibsted Grotesk 800 + Schibsted Grotesk, JetBrains Mono for code
+   LAYOUT one readable column, code blocks full column width */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0a0a0a,#eef6f1);--soft:light-dark(#4a4a4a,#a9c2b5);--line:light-dark(#d9dcda,#21402f);--panel:light-dark(#f5f7f6,#0a2017);--em:light-dark(#00a86b,#19c785);--em-ink:light-dark(#007a4d,#4fe0a6);--em-bg:light-dark(#e3f6ee,#0b3324);--pink:light-dark(#ffd6e0,#4a1d2a);--on-em:#ffffff}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.65 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit}
+code{font:.88em "JetBrains Mono",ui-monospace,Menlo,monospace;background:var(--panel);border-radius:4px;padding:1px 5px}
+pre code{background:none;padding:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.col{max-width:760px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 20px;font-size:15px}
+.top a{text-decoration:none;font-weight:700}
+.top a:hover{text-decoration:underline}
+h1{font-size:clamp(34px,5vw,54px);font-weight:800;line-height:1.06;letter-spacing:-.025em;margin-top:28px}
+.lede{font-size:clamp(19px,2vw,21px);line-height:1.5;margin-top:18px}
+.date{margin-top:14px;font-size:15px;color:var(--soft)}
+h2{font-size:clamp(25px,3vw,32px);font-weight:800;line-height:1.15;letter-spacing:-.015em;margin-top:52px}
+h3{font-size:19px;margin-top:28px}
+p{margin-top:14px}
+ul,ol{margin-top:14px;padding-left:24px}
+li{margin-top:8px}
+.quote{margin-top:18px;border-left:4px solid var(--em);background:var(--em-bg);padding:14px 18px;border-radius:0 8px 8px 0}
+.quote small{display:block;margin-top:8px;font-size:14px;color:var(--soft)}
+.warn{margin-top:18px;background:var(--pink);padding:14px 18px;border-radius:8px;font-size:16px}
+.code{margin-top:18px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.code .bar{padding:8px 16px;border-bottom:1px solid var(--line);font:600 14px "JetBrains Mono",ui-monospace,Menlo,monospace}
+pre{overflow-x:auto;padding:16px;font:13.5px/1.6 "JetBrains Mono",ui-monospace,Menlo,monospace;white-space:pre}
+.check{list-style:none;padding-left:0}
+.check li{padding-left:32px;position:relative}
+.check li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:18px;border:2px solid var(--em);border-radius:4px}
+.cta{margin-top:56px;border:1px solid var(--line);border-radius:12px;padding:24px;background:var(--panel)}
+.cta h2{margin-top:0;font-size:26px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:8px;font-weight:700;font-size:16px;text-decoration:none;background:var(--ink);color:var(--bg);border:2px solid var(--ink)}
+.btn:hover,.btn:focus-visible{background:var(--em-ink);border-color:var(--em-ink);color:var(--bg)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover,.btn.ghost:focus-visible{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+footer .col{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;font-size:14px;color:var(--soft)}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0">
+  <div class="col">
+    <div class="top"><a href="https://thomassodon.com/">Thomas Sodon</a><a href="/consentlane">ConsentLane generator →</a></div>
+    <h1>App Review 5.1.2(i) and third-party AI: what to ship so the reviewer can see consent</h1>
+    <p class="lede">If your iOS app sends personal data, such as what people type, say or photograph, to OpenAI, Anthropic, Google Gemini or another AI provider, App Review expects you to tell people where it goes and to get their explicit permission first. This guide covers what the rule says, what a consent flow a reviewer can verify looks like, and the review notes that point them to it.</p>
+    <p class="date">Thomas Sodon · December 11, 2026</p>
+    <p class="warn"><b>Not legal advice, and no guarantee.</b> This is a practical reading of Apple's published guideline. Apple's reviewers decide; always check the current <a href="https://developer.apple.com/app-store/review/guidelines/#data-use-and-sharing">App Review Guidelines</a> yourself.</p>
+  </div>
+</header>
+
+<main class="band" style="padding-top:0">
+  <div class="col">
+
+    <h2>What the rule says</h2>
+    <p>Guideline 5.1.2 (Data Use and Sharing) already required permission, unless otherwise permitted by law, before using or sharing someone's personal data. Apple's <a href="https://developer.apple.com/news/?id=ey6d8onl">November 13, 2025 guidelines update</a> named AI explicitly. Its summary of the change to 5.1.2(i):</p>
+    <div class="quote">"Clarifies that you must clearly disclose where personal data will be shared with third parties, including with third-party AI, and obtain explicit permission before doing so."<small>Apple Developer News, "Updated App Review Guidelines now available", November 13, 2025</small></div>
+    <p>Two requirements are packed into that sentence:</p>
+    <ol>
+      <li><b>Clear disclosure of where the data goes.</b> The safest reading is to name the provider; "our AI partner" leaves the reviewer guessing.</li>
+      <li><b>Explicit permission before sharing.</b> The person makes a choice before the first request leaves the app. I'd also make saying no a real option.</li>
+    </ol>
+
+    <h2>Does it apply to my app?</h2>
+    <p>Ask one question: does personal data the user gives your app reach an AI company that isn't you? If yes, plan for it. In particular:</p>
+    <ul>
+      <li><b>Your server calls the AI, not the app.</b> The data still reaches the provider, so it still counts as sharing with a third party. A proxy changes where the API key lives, not where the data goes.</li>
+      <li><b>Photos, voice, files, health data, chat history.</b> All of these can be personal data. So can free text: people type names, addresses and medical details into chat boxes.</li>
+      <li><b>On-device models.</b> If the data never leaves the device for a third party, this sentence about third-party AI doesn't describe your feature. Saying plainly what the feature does is still good practice.</li>
+    </ul>
+
+    <h2>A consent flow a reviewer can verify</h2>
+    <p>Assume the reviewer has a fresh install and limited time. Make the consent easy to find, easy to read and easy to test:</p>
+    <ul>
+      <li><b>Show it before the first request.</b> Not after the first answer comes back, and not on a screen the reviewer has to dig for. A good trigger is the first tap on the AI feature.</li>
+      <li><b>Name the provider and the data.</b> "Sends the photo you take and the text you type to OpenAI to suggest meals." Link the provider's privacy policy.</li>
+      <li><b>Make "Don't Allow" work.</b> Nothing is sent, and the app keeps working: a manual path, or the feature simply stays off.</li>
+      <li><b>No pre-ticked boxes, and no consent buried in the terms of service.</b> A line in a long policy doesn't give anyone a moment to say yes or no.</li>
+      <li><b>Let people change their mind.</b> A setting such as Settings › Privacy › AI features that turns it off again.</li>
+      <li><b>Version the consent.</b> When you add a provider, send new kinds of data or change the purpose, ask again. Storing a version number (below) makes that one line of code.</li>
+      <li><b>Keep the rest consistent.</b> Your privacy policy and your App Store privacy details should say the same thing as the screen.</li>
+    </ul>
+
+    <h3>SwiftUI: a minimal consent screen with a versioned flag</h3>
+    <div class="code"><div class="bar">AIConsentView.swift</div><pre><code>import SwiftUI
+
+/// Bump this when the provider, the data you send or the purpose changes,
+/// so everyone is asked again.
+let aiConsentVersion = 1
+
+struct AIConsentView: View {
+    @AppStorage("aiConsentVersion") private var acceptedVersion = 0
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Use AI meal suggestions?")
+                .font(.title2.bold())
+            Text("To suggest meals, MealSnap sends the photo you take and the text you type to OpenAI. Nothing is sent unless you tap Allow.")
+            Link("How OpenAI handles your data",
+                 destination: URL(string: "https://openai.com/policies/privacy-policy/")!)
+            Text("You can turn this off any time in MealSnap's Settings › Privacy › AI features.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            HStack {
+                Button("Don't Allow") { dismiss() }
+                    .buttonStyle(.bordered)
+                Button("Allow") {
+                    acceptedVersion = aiConsentVersion
+                    dismiss()
+                }
+                .buttonStyle(.borderedProminent)
+            }
+        }
+        .padding()
+    }
+}
+
+/// Check this before every request to the AI provider. If it's false,
+/// send nothing and show AIConsentView (or the non-AI path) instead.
+func hasAIConsent() -> Bool {
+    UserDefaults.standard.integer(forKey: "aiConsentVersion") >= aiConsentVersion
+}</code></pre></div>
+    <p>The important part is the gate: every code path that calls the provider checks <code>hasAIConsent()</code> first, including retries and background tasks. Present the view with <code>.sheet</code> or <code>.fullScreenCover</code> so <code>dismiss()</code> closes it. The settings toggle that withdraws consent can set the <code>"aiConsentVersion"</code> key back to 0, for example <code>UserDefaults.standard.set(0, forKey: "aiConsentVersion")</code>. As written, Don't Allow stores nothing, so the screen appears again the next time someone taps the feature; store the refusal too if you'd rather not ask again.</p>
+
+    <h2>App Review notes that walk the reviewer to it</h2>
+    <p>The notes field in App Store Connect is where you tell the reviewer how to reach the screen. Be literal: which button, on which tab, from a fresh install.</p>
+    <div class="code"><div class="bar">App Review notes</div><pre><code>AI feature and consent (guideline 5.1.2(i))
+
+What is shared: when the user asks for meal suggestions, the app sends
+the photo they take and the text they type to OpenAI.
+
+Where consent happens: on a fresh install, open the app, tap the
+Snap tab, then tap "Suggest meals". The "Use AI meal suggestions?"
+screen appears before anything is sent.
+
+Don't Allow: nothing is sent. The app shows manual meal entry instead.
+
+Withdraw: Settings tab > Privacy > AI features.
+
+Privacy policy: https://example.com/privacy (section "AI features").
+
+Demo account (if sign-in is required): reviewer@example.com / ********</code></pre></div>
+
+    <h2>Before you resubmit</h2>
+    <ul class="check">
+      <li>Delete the app, reinstall it, and follow your own review notes word for word. The consent screen appears before any AI request.</li>
+      <li>Tap Don't Allow and confirm, with a proxy or your server logs, that no request reaches the provider.</li>
+      <li>The screen names every provider that receives data, including any your server calls.</li>
+      <li>The screen lists the kinds of data sent and what the AI does with them.</li>
+      <li>There is a working way to withdraw consent, and the notes say where it is.</li>
+      <li>The privacy policy has a matching AI section, and the link in the notes goes to it.</li>
+      <li>The App Store privacy details match what the screen and the policy say.</li>
+      <li>If the rejection message named a specific screen or flow, the reply in Resolution Center explains what changed there.</li>
+    </ul>
+
+    <h2>Questions</h2>
+    <h3>Is a privacy policy update enough on its own?</h3>
+    <p>The rule asks for explicit permission before sharing. A policy page discloses, but it doesn't give the person a moment to say yes or no, so pair it with an in-app consent step.</p>
+    <h3>Do I need to ask on every launch?</h3>
+    <p>The guideline doesn't say so. A common approach is to ask once, store the answer, and ask again when what you send, who receives it or why changes. The version number above handles that.</p>
+    <h3>We use several providers and pick one per request.</h3>
+    <p>Name all of them on the screen and in the policy. If you add one later, bump the consent version.</p>
+
+    <section class="cta">
+      <h2>Generate all of this for your app</h2>
+      <p>ConsentLane is a free page that builds the consent screen (SwiftUI or React Native), a matching privacy policy section and these review notes from a short form about your app. It runs in your browser; nothing you type is sent anywhere, and there's no account.</p>
+      <div class="btns">
+        <a class="btn" href="/consentlane">Open the generator</a>
+        <a class="btn ghost" href="https://donate.stripe.com/28E8wIbnW5yc6wagzLebu03">Chip in if it helped (from $1)</a>
+      </div>
+      <p style="font-size:15px;color:var(--soft)">Found something wrong, or did a reviewer tell you exactly what they wanted? Email <a href="mailto:contact@thomassodon.com">contact@thomassodon.com</a> and I'll update this guide.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="band" style="padding-block:20px 28px">
+  <div class="col"><span>By <a href="https://thomassodon.com/">Thomas Sodon</a> · <a href="https://github.com/thomas-sodon/consent-lane">ConsentLane on GitHub</a></span><span>Not affiliated with Apple, OpenAI, Anthropic or Google. App Store is a trademark of Apple Inc.</span></div>
+</footer>
+</body>
+</html>

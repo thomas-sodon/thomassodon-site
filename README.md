@@ -7,6 +7,7 @@ Source for [thomassodon.com](https://thomassodon.com/), Thomas Sodon's personal 
 | `/` | `public/index.html` | Home page |
 | `/answerable` | `public/answerable.html` | Product page for [answerable-ai-review](https://github.com/thomas-sodon/answerable-ai-review) |
 | `/consentlane` | `public/consentlane.html` | ConsentLane: the free App Review consent generator, plus the hosted-plan preorder and CLI sign-up |
+| `/consentlane/guide` | `public/consentlane-guide.html` | Guide to App Review guideline 5.1.2(i) for apps that send data to a third-party AI, linking the generator |
 | `/go/consentlane-monthly`, `/go/consentlane-once` | `src/worker.js` | Count a preorder click, then redirect to the Stripe Payment Link |
 | `POST /consentlane/signup` | `src/worker.js` | Stores an "email me when the CLI ships" address |
 
